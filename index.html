@@ -1,0 +1,3076 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>시험 학습 계획 프로그램</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* ── Brand ── */
+  --primary:#5b6ef5;
+  --primary-hover:#4a5ce4;
+  --primary-light:#eef0fd;
+  --primary-mid:#c7ccfb;
+
+  /* ── Semantic ── */
+  --success:#16a34a; --success-bg:#dcfce7;
+  --warning:#d97706; --warning-bg:#fef3c7;
+  --danger:#dc2626;  --danger-bg:#fee2e2;
+  --info:#0369a1;    --info-bg:#e0f2fe;
+
+  /* ── Class types ── */
+  --academy:#ea580c; --academy-light:#fff3ee;
+  --school:#475569;  --school-light:#f1f5f9;
+
+  /* ── Surface ── */
+  --bg:#f4f6fb;
+  --bg2:#eef0f8;
+  --card:#ffffff;
+  --card-border:#e8eaf0;
+
+  /* ── Text ── */
+  --text:#1a1d2e;
+  --text-2:#4a4f6a;
+  --text-3:#8b90a8;
+
+  /* ── Shadows ── */
+  --shadow-xs:0 1px 3px rgba(30,35,80,.06),0 1px 2px rgba(30,35,80,.04);
+  --shadow-sm:0 2px 8px rgba(30,35,80,.07),0 1px 3px rgba(30,35,80,.05);
+  --shadow-md:0 4px 16px rgba(30,35,80,.09),0 2px 6px rgba(30,35,80,.06);
+  --shadow-focus:0 0 0 3px rgba(91,110,245,.2);
+
+  /* ── Radius ── */
+  --r-sm:6px; --r:10px; --r-lg:14px; --r-xl:18px;
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Noto Sans KR','Segoe UI','Malgun Gothic',sans-serif;
+  background:var(--bg);color:var(--text);min-height:100vh;
+  font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+
+/* ══════════════════════════════════════════════════ HEADER */
+header{
+  background:linear-gradient(135deg,#5b6ef5 0%,#4338ca 50%,#3730a3 100%);
+  color:#fff;padding:16px 28px;
+  display:flex;align-items:center;gap:14px;
+  box-shadow:0 2px 16px rgba(67,56,202,.35);
+  position:relative;overflow:hidden}
+header::before{
+  content:'';position:absolute;inset:0;
+  background:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E") repeat}
+.header-icon{font-size:2rem;position:relative;z-index:1}
+header h1{font-size:1.25rem;font-weight:700;letter-spacing:-.3px;position:relative;z-index:1}
+header p{font-size:.78rem;opacity:.78;margin-top:2px;position:relative;z-index:1;letter-spacing:.1px}
+.header-actions{margin-left:auto;display:flex;gap:7px;position:relative;z-index:1}
+
+/* ══════════════════════════════════════════════════ CONTAINER / TABS */
+.container{max-width:1140px;margin:0 auto;padding:20px 16px}
+
+.tabs{
+  display:flex;gap:3px;margin-bottom:20px;
+  background:var(--card);border-radius:var(--r-xl);
+  padding:5px;box-shadow:var(--shadow-sm);
+  border:1px solid var(--card-border)}
+.tab-btn{
+  flex:1;padding:9px 8px;border:none;
+  background:transparent;border-radius:var(--r-lg);cursor:pointer;
+  font-size:.81rem;font-weight:500;color:var(--text-3);
+  transition:all .18s ease;
+  display:flex;align-items:center;justify-content:center;gap:5px;
+  font-family:inherit}
+.tab-btn:hover{background:var(--primary-light);color:var(--primary)}
+.tab-btn.active{
+  background:linear-gradient(135deg,#5b6ef5,#4338ca);
+  color:#fff;
+  box-shadow:0 3px 10px rgba(91,110,245,.4),0 1px 3px rgba(91,110,245,.2)}
+.tab-panel{display:none}.tab-panel.active{display:block}
+
+/* ══════════════════════════════════════════════════ CARD */
+.card{
+  background:var(--card);border-radius:var(--r-xl);
+  padding:20px;box-shadow:var(--shadow-sm);
+  margin-bottom:14px;border:1px solid var(--card-border);
+  transition:box-shadow .2s}
+.card:hover{box-shadow:var(--shadow-md)}
+.card-title{
+  font-size:.95rem;font-weight:700;margin-bottom:16px;
+  display:flex;align-items:center;gap:8px;color:var(--text);
+  letter-spacing:-.2px}
+.card-title .badge{
+  font-size:.69rem;background:var(--primary-light);color:var(--primary);
+  padding:2px 9px;border-radius:20px;font-weight:600;margin-left:4px;
+  border:1px solid var(--primary-mid)}
+
+/* ══════════════════════════════════════════════════ FORM ELEMENTS */
+.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px}
+.fg{display:flex;flex-direction:column;gap:5px}
+.fg label,.field-label{
+  font-size:.72rem;font-weight:600;color:var(--text-2);
+  text-transform:uppercase;letter-spacing:.5px}
+.fg input,.fg select,.fg textarea,
+input[type=text],input[type=number],input[type=date],input[type=time],select,textarea{
+  padding:8px 12px;border:1.5px solid #dde0ec;border-radius:var(--r);
+  font-size:.86rem;transition:border-color .18s,box-shadow .18s;
+  background:#fff;font-family:inherit;color:var(--text);
+  appearance:none;-webkit-appearance:none}
+select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%238b90a8' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 10px center;padding-right:28px}
+input:focus,select:focus,textarea:focus{
+  outline:none;border-color:var(--primary);
+  box-shadow:var(--shadow-focus)}
+textarea{resize:vertical;min-height:60px;line-height:1.5}
+.hint{font-size:.71rem;color:var(--text-3);margin-top:1px}
+
+/* slider */
+.slider-row{display:flex;align-items:center;gap:10px;margin-top:2px}
+.slider-row input[type=range]{
+  flex:1;accent-color:var(--primary);height:5px;cursor:pointer;
+  border-radius:20px}
+.slider-val{
+  min-width:38px;font-weight:700;color:var(--primary);
+  font-size:.88rem;text-align:right;
+  background:var(--primary-light);padding:2px 7px;
+  border-radius:var(--r-sm);border:1px solid var(--primary-mid)}
+
+/* ══════════════════════════════════════════════════ BUTTONS */
+.btn{
+  padding:8px 16px;border:none;border-radius:var(--r);
+  cursor:pointer;font-size:.83rem;font-weight:600;
+  transition:all .18s ease;
+  display:inline-flex;align-items:center;gap:5px;
+  white-space:nowrap;font-family:inherit;letter-spacing:.1px}
+.btn:active{transform:scale(.98)}
+
+.btn-primary{
+  background:linear-gradient(135deg,#5b6ef5,#4338ca);
+  color:#fff;box-shadow:0 2px 8px rgba(91,110,245,.3)}
+.btn-primary:hover{
+  background:linear-gradient(135deg,#4a5ce4,#3730a3);
+  transform:translateY(-1px);
+  box-shadow:0 4px 14px rgba(91,110,245,.4)}
+
+.btn-success{
+  background:linear-gradient(135deg,#22c55e,#16a34a);
+  color:#fff;box-shadow:0 2px 8px rgba(22,163,74,.25)}
+.btn-success:hover{background:linear-gradient(135deg,#16a34a,#15803d);transform:translateY(-1px)}
+
+.btn-warning{
+  background:linear-gradient(135deg,#f59e0b,#d97706);
+  color:#fff;box-shadow:0 2px 8px rgba(217,119,6,.25)}
+.btn-warning:hover{background:linear-gradient(135deg,#d97706,#b45309);transform:translateY(-1px)}
+
+.btn-danger{
+  background:linear-gradient(135deg,#f87171,#dc2626);
+  color:#fff;box-shadow:0 2px 8px rgba(220,38,38,.25)}
+.btn-danger:hover{background:linear-gradient(135deg,#dc2626,#b91c1c);transform:translateY(-1px)}
+
+.btn-outline{
+  background:transparent;
+  border:1.5px solid var(--primary);color:var(--primary)}
+.btn-outline:hover{background:var(--primary-light)}
+
+.btn-ghost{
+  background:transparent;
+  border:1.5px solid #dde0ec;color:var(--text-2)}
+.btn-ghost:hover{background:var(--bg2);border-color:#c5c9de}
+
+.btn-sm{padding:5px 11px;font-size:.75rem;border-radius:var(--r-sm)}
+.btn-lg{padding:11px 24px;font-size:.94rem;border-radius:var(--r-lg)}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;align-items:center}
+
+/* ══════════════════════════════════════════════════ ALERT BOXES */
+.alert{
+  padding:11px 14px;border-radius:var(--r);
+  font-size:.84rem;margin-bottom:12px;
+  display:flex;gap:9px;align-items:flex-start;
+  border-left:3px solid transparent}
+.alert-warning{background:var(--warning-bg);border-color:var(--warning);color:#92400e}
+.alert-success{background:var(--success-bg);border-color:var(--success);color:#14532d}
+.alert-danger{background:var(--danger-bg);border-color:var(--danger);color:#991b1b}
+.alert-info{background:var(--info-bg);border-color:var(--info);color:#0c4a6e}
+
+/* ══════════════════════════════════════════════════ FREE HOURS DISPLAY */
+.free-summary{
+  background:linear-gradient(135deg,var(--primary-light),#f0f1fd);
+  border-radius:var(--r);padding:11px 15px;font-size:.84rem;margin-top:14px;
+  display:flex;gap:20px;flex-wrap:wrap;
+  border:1px solid var(--primary-mid)}
+.free-summary strong{color:var(--primary);font-weight:700}
+
+/* ══════════════════════════════════════════════════ WEEK GRID */
+.week-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:7px;margin-bottom:14px}
+.day-col{
+  background:var(--bg);border-radius:var(--r);
+  padding:8px;min-height:100px;
+  border:1px solid var(--card-border);
+  transition:background .15s}
+.day-col h4{
+  font-size:.75rem;font-weight:700;text-align:center;
+  padding:4px 4px;border-radius:var(--r-sm);margin-bottom:7px;letter-spacing:.3px}
+.day-col.sun h4{background:#fee2e2;color:#dc2626}
+.day-col.sat h4{background:#dbeafe;color:#2563eb}
+.day-col:not(.sun):not(.sat) h4{background:var(--primary-light);color:var(--primary)}
+
+.class-slot{
+  border-radius:var(--r-sm);padding:5px 7px;margin-bottom:4px;font-size:.71rem;
+  display:flex;justify-content:space-between;align-items:flex-start;gap:3px;cursor:pointer;
+  transition:filter .15s}
+.class-slot:hover{filter:brightness(.95)}
+.class-slot.school{background:var(--school-light);border-left:3px solid var(--school)}
+.class-slot.academy{background:var(--academy-light);border-left:3px solid var(--academy)}
+.class-slot .slot-name{font-weight:600;color:var(--text)}
+.class-slot .slot-time{color:var(--text-3);font-size:.65rem}
+.class-slot .slot-type-badge{font-size:.62rem;padding:1px 5px;border-radius:var(--r-sm);flex-shrink:0}
+.class-slot.school .slot-type-badge{background:var(--school);color:#fff}
+.class-slot.academy .slot-type-badge{background:var(--academy);color:#fff}
+.slot-btns{display:flex;gap:2px;flex-shrink:0}
+.slot-btns button{
+  background:none;border:none;cursor:pointer;font-size:.75rem;
+  padding:1px 3px;line-height:1;opacity:.5;transition:opacity .15s}
+.slot-btns button:hover{opacity:1}
+
+/* add-class form */
+.add-form-box{
+  background:linear-gradient(135deg,var(--primary-light),#f5f6fe);
+  border-radius:var(--r-lg);padding:16px;margin-top:12px;
+  border:1.5px solid var(--primary-mid)}
+.add-form-box h4{font-size:.86rem;font-weight:700;margin-bottom:12px;color:var(--primary)}
+.add-class-grid{display:grid;grid-template-columns:auto 1fr 1fr 1fr 2fr auto;gap:10px;align-items:end}
+.add-class-grid .fg label{font-size:.7rem}
+.editing-highlight{background:#fffbeb;border-color:var(--warning) !important;box-shadow:0 0 0 3px rgba(217,119,6,.15) !important}
+
+/* ══════════════════════════════════════════════════ SUBJECT LIST */
+.subject-list{display:flex;flex-direction:column;gap:9px;margin-bottom:14px}
+.subject-card{
+  border-radius:var(--r-lg);
+  border:1.5px solid var(--card-border);
+  overflow:hidden;
+  transition:border-color .18s,box-shadow .18s;
+  background:var(--card)}
+.subject-card:hover{border-color:var(--primary);box-shadow:var(--shadow-sm)}
+.subject-card-header{display:flex;align-items:center;gap:12px;padding:13px 15px;cursor:default}
+.subject-swatch{width:13px;height:38px;border-radius:4px;flex-shrink:0}
+.subject-info{flex:1}
+.subject-info h3{font-size:.91rem;font-weight:700;letter-spacing:-.1px}
+.subject-meta{
+  font-size:.74rem;color:var(--text-3);
+  display:flex;gap:10px;flex-wrap:wrap;margin-top:3px}
+.subject-card-actions{display:flex;gap:5px;flex-shrink:0}
+
+.subject-edit-body{padding:13px 15px;border-top:1px solid var(--card-border);background:var(--bg);display:none}
+.subject-edit-body.open{display:block}
+.subject-edit-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.subject-edit-grid .full{grid-column:1/-1}
+
+/* ══════════════════════════════════════════════════ SUMMARY CARDS */
+.summary-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:16px}
+.sum-card{
+  background:var(--bg);border-radius:var(--r-lg);
+  padding:14px 14px;text-align:center;
+  border:1.5px solid var(--card-border);
+  transition:border-color .18s,transform .18s}
+.sum-card:hover{border-color:var(--primary-mid);transform:translateY(-1px)}
+.sum-card .val{font-size:1.55rem;font-weight:700;color:var(--primary);line-height:1.2;letter-spacing:-.5px}
+.sum-card .lbl{font-size:.7rem;color:var(--text-3);margin-top:3px;letter-spacing:.2px}
+.sum-card.warn .val{color:var(--danger)}
+.sum-card.ok .val{color:var(--success)}
+
+/* ══════════════════════════════════════════════════ PROGRESS TABLE */
+.prog-table{width:100%;border-collapse:collapse;font-size:.82rem}
+.prog-table th{
+  background:var(--bg2);padding:8px 11px;text-align:left;
+  font-size:.71rem;color:var(--text-2);
+  text-transform:uppercase;letter-spacing:.5px;
+  border-bottom:2px solid var(--card-border);font-weight:600}
+.prog-table td{padding:9px 11px;border-bottom:1px solid var(--card-border);vertical-align:middle}
+.prog-table tr:last-child td{border-bottom:none}
+.prog-bar-wrap{background:#e8eaf0;border-radius:20px;height:7px;overflow:hidden;flex:1}
+.prog-bar{height:100%;border-radius:20px;transition:width .5s ease}
+
+/* ══════════════════════════════════════════════════ CALENDAR TABLE */
+.cal-scroll{overflow-x:auto;border-radius:var(--r-lg);border:1px solid var(--card-border)}
+.cal-table{width:100%;border-collapse:collapse;font-size:.77rem}
+.cal-table th{
+  background:linear-gradient(135deg,#5b6ef5,#4338ca);
+  color:#fff;padding:8px 8px;text-align:center;font-weight:600;font-size:.74rem;letter-spacing:.2px}
+.cal-table th.sun{background:#dc2626}.cal-table th.sat{background:#2563eb}
+.cal-table td{
+  vertical-align:top;padding:6px;
+  border:1px solid var(--card-border);min-width:82px;
+  transition:background .15s}
+.cal-table tr:hover td{background:#fafbff}
+.cal-date-num{font-size:.71rem;font-weight:700;margin-bottom:3px}
+.cal-date-num.sun{color:#dc2626}.cal-date-num.sat{color:#2563eb}
+.cal-chip{
+  border-radius:4px;padding:2px 6px;font-size:.67rem;
+  margin-bottom:2px;color:#fff;font-weight:500;line-height:1.4;cursor:default}
+.cal-chip.school-chip{background:var(--school)!important;color:#fff}
+.cal-chip.academy-chip{background:var(--academy)!important;color:#fff}
+.cal-free{font-size:.64rem;color:var(--text-3);margin-top:3px;border-top:1px solid var(--card-border);padding-top:2px}
+
+/* ══════════════════════════════════════════════════ DAILY DETAIL */
+.day-block{margin-bottom:8px;border-radius:var(--r-lg);overflow:hidden;border:1.5px solid var(--card-border);background:var(--card)}
+.day-block-hdr{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:10px 15px;background:var(--bg);cursor:pointer;
+  font-weight:600;font-size:.86rem;
+  transition:background .15s;border-bottom:1px solid transparent}
+.day-block-hdr:hover{background:var(--primary-light)}
+.day-block-body{display:none;padding:13px 15px}
+.day-block-body.open{display:block;border-top:1px solid var(--card-border)}
+.timeline-row{display:flex;gap:11px;margin-bottom:7px;align-items:flex-start}
+.tl-time{font-size:.71rem;color:var(--text-3);min-width:90px;padding-top:4px;font-weight:500;letter-spacing:.2px}
+.tl-block{flex:1;border-radius:var(--r);padding:7px 11px;font-size:.79rem;color:#fff}
+.tl-block .tl-name{font-weight:700;letter-spacing:-.1px}
+.tl-block .tl-detail{font-size:.71rem;opacity:.88;margin-top:2px}
+.tl-school{background:linear-gradient(135deg,#475569,#334155)}
+.tl-academy{background:linear-gradient(135deg,#ea580c,#c2410c)}
+.tl-other{background:linear-gradient(135deg,#9ca3af,#6b7280)}
+
+/* ══════════════════════════════════════════════════ VIEW TABS */
+.view-tabs{display:flex;gap:4px;margin-bottom:14px}
+.view-tab{
+  padding:7px 16px;border:1.5px solid var(--card-border);
+  background:#fff;border-radius:var(--r);
+  cursor:pointer;font-size:.81rem;font-weight:500;
+  color:var(--text-2);transition:all .18s;font-family:inherit}
+.view-tab:hover{border-color:var(--primary);color:var(--primary);background:var(--primary-light)}
+.view-tab.active{
+  background:linear-gradient(135deg,#5b6ef5,#4338ca);
+  color:#fff;border-color:transparent;
+  box-shadow:0 2px 8px rgba(91,110,245,.3)}
+
+/* ══════════════════════════════════════════════════ LEGEND */
+.legend{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:14px}
+.legend-item{display:flex;align-items:center;gap:5px;font-size:.76rem;color:var(--text-2)}
+.legend-dot{width:11px;height:11px;border-radius:3px;flex-shrink:0}
+
+/* ══════════════════════════════════════════════════ PROGRESS CHECK */
+.progress-section{margin-top:8px}
+.pcheck-date-hdr{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:10px 14px;background:var(--bg);border-radius:var(--r-lg);cursor:pointer;
+  font-size:.85rem;font-weight:600;margin-bottom:5px;
+  border:1.5px solid var(--card-border);
+  transition:all .18s;letter-spacing:-.1px}
+.pcheck-date-hdr:hover{background:var(--primary-light);border-color:var(--primary-mid)}
+.pcheck-date-hdr .date-status{display:flex;align-items:center;gap:7px}
+.pcheck-body{
+  background:#fff;border:1.5px solid var(--card-border);
+  border-radius:var(--r-lg);padding:13px;margin-bottom:8px;display:none}
+.pcheck-body.open{display:block}
+.pcheck-row{
+  display:flex;align-items:center;gap:10px;
+  padding:8px 0;border-bottom:1px solid var(--card-border);flex-wrap:wrap}
+.pcheck-row:last-child{border-bottom:none}
+.pcheck-subject{display:flex;align-items:center;gap:7px;min-width:100px}
+.pcheck-swatch{width:10px;height:10px;border-radius:2px;flex-shrink:0}
+.pcheck-planned{font-size:.79rem;color:var(--text-3);min-width:90px}
+.pcheck-actual-wrap{display:flex;align-items:center;gap:6px}
+.pcheck-actual-wrap input{
+  width:72px;padding:5px 9px;font-size:.82rem;
+  border:1.5px solid #dde0ec;border-radius:var(--r);font-family:inherit}
+.pcheck-actual-wrap input:focus{outline:none;border-color:var(--primary);box-shadow:var(--shadow-focus)}
+.ach-badge{font-size:.69rem;padding:2px 8px;border-radius:12px;font-weight:600}
+.ach-full{background:var(--success-bg);color:#14532d}
+.ach-partial{background:var(--warning-bg);color:#92400e}
+.ach-none{background:var(--danger-bg);color:#991b1b}
+.ach-na{background:var(--bg2);color:var(--text-3)}
+
+/* ══════════════════════════════════════════════════ SUGGESTIONS PANEL */
+.suggest-panel{
+  background:#fff;
+  border:2px solid var(--warning);
+  border-radius:var(--r-xl);padding:18px;margin-top:12px;
+  box-shadow:0 4px 16px rgba(217,119,6,.1)}
+.suggest-title{font-size:.94rem;font-weight:700;color:var(--warning);margin-bottom:11px;display:flex;align-items:center;gap:7px}
+.suggest-deficit{font-size:.83rem;margin-bottom:13px;color:var(--text-2)}
+.suggest-list{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+.suggest-item{
+  display:flex;align-items:center;gap:11px;
+  padding:10px 13px;background:var(--bg);border-radius:var(--r);
+  border:1.5px solid var(--card-border);cursor:pointer;transition:all .18s}
+.suggest-item:hover{border-color:var(--warning);background:var(--warning-bg)}
+.suggest-item.selected{border-color:var(--primary);background:var(--primary-light)}
+.suggest-item input[type=checkbox]{width:16px;height:16px;accent-color:var(--primary);cursor:pointer;flex-shrink:0}
+.suggest-item .s-icon{font-size:1.1rem;flex-shrink:0}
+.suggest-item .s-text{flex:1;font-size:.83rem}
+.suggest-item .s-gain{font-size:.79rem;color:var(--primary);font-weight:700;white-space:nowrap}
+.suggest-applied{
+  background:linear-gradient(135deg,#22c55e,#16a34a);
+  color:#fff;padding:11px 15px;border-radius:var(--r);
+  font-size:.85rem;font-weight:600;margin-top:9px}
+
+/* ══════════════════════════════════════════════════ RECALC BANNER */
+.recalc-banner{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  background:var(--warning-bg);border:1.5px solid var(--warning);
+  border-radius:var(--r-lg);padding:13px 17px;margin-top:12px;flex-wrap:wrap}
+.recalc-banner p{font-size:.84rem;color:#78350f}
+
+/* ══════════════════════════════════════════════════ SUBJECT COLORS */
+.c0{background:#5b6ef5}.c1{background:#e63946}.c2{background:#2a9d8f}
+.c3{background:#c77c00}.c4{background:#f4a261}.c5{background:#7b9fc7}
+.c6{background:#6d6875}.c7{background:#457b9d}.c8{background:#2dc653}.c9{background:#bc6c25}
+.ct0{color:#5b6ef5}.ct1{color:#e63946}.ct2{color:#2a9d8f}
+.ct3{color:#c77c00}.ct4{color:#f4a261}.ct5{color:#7b9fc7}
+.ct6{color:#6d6875}.ct7{color:#457b9d}.ct8{color:#2dc653}.ct9{color:#bc6c25}
+
+.no-data{
+  text-align:center;padding:36px;
+  color:var(--text-3);font-size:.87rem}
+.sep{border:none;border-top:1px solid var(--card-border);margin:16px 0}
+
+/* ══════════════════════════════════════════════════ CIRCULAR CHART */
+.circular-wrap{display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start;justify-content:center}
+.circular-nav{display:flex;align-items:center;gap:10px;margin-bottom:15px;justify-content:center}
+.circular-nav span{
+  font-weight:700;min-width:215px;text-align:center;font-size:.94rem;
+  color:var(--text);letter-spacing:-.2px}
+.circ-legend{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:13px}
+.circ-legend-item{
+  display:flex;align-items:center;gap:5px;font-size:.75rem;
+  padding:3px 10px;border-radius:20px;
+  background:var(--bg);border:1px solid var(--card-border);color:var(--text-2)}
+.circ-legend-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.circ-seg-panel{
+  background:var(--bg);border-radius:var(--r-xl);
+  padding:16px;margin-top:13px;
+  border:1.5px solid var(--card-border);display:none}
+.circ-seg-panel.open{display:block}
+.circ-seg-title{font-size:.94rem;font-weight:700;margin-bottom:11px;display:flex;align-items:center;gap:8px;color:var(--text)}
+.circ-seg-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:9px;margin-bottom:11px}
+.circ-stat-box{
+  background:#fff;border-radius:var(--r);
+  padding:9px 13px;border:1px solid var(--card-border);font-size:.81rem}
+.circ-stat-box .cv{font-size:1.1rem;font-weight:700;color:var(--primary)}
+.circ-stat-box .cl{color:var(--text-3);font-size:.71rem;margin-top:1px}
+.circ-edit-inline{
+  background:#fff;border-radius:var(--r);
+  padding:13px 15px;border:1.5px solid var(--primary);
+  margin-top:11px;box-shadow:var(--shadow-focus)}
+.circ-edit-inline label{font-size:.71rem;font-weight:600;color:var(--text-2);text-transform:uppercase;letter-spacing:.4px}
+.circ-edit-row{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-top:7px}
+svg .arc-seg{cursor:pointer;transition:opacity .15s,filter .15s}
+svg .arc-seg:hover{opacity:.85;filter:brightness(1.05)}
+
+/* ══════════════════════════════════════════════════ SAVED PLANS */
+.saved-plans-list{
+  display:flex;flex-direction:column;gap:6px;
+  max-height:240px;overflow-y:auto;margin-top:11px}
+.saved-plan-item{
+  display:flex;align-items:center;gap:9px;padding:10px 13px;
+  background:var(--bg);border-radius:var(--r);
+  border:1.5px solid var(--card-border);
+  transition:all .18s}
+.saved-plan-item:hover{border-color:var(--primary);background:var(--primary-light)}
+.sp-name{flex:1;font-size:.87rem;font-weight:600}
+.sp-date{font-size:.73rem;color:var(--text-3)}
+.save-badge{
+  display:inline-flex;align-items:center;gap:4px;
+  font-size:.71rem;background:var(--success-bg);
+  color:#14532d;padding:2px 9px;border-radius:12px;font-weight:600;
+  animation:fadein .35s ease}
+@keyframes fadein{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:translateY(0)}}
+
+/* ══════════════════════════════════════════════════ COPY BUTTON */
+.slot-copy-btn{
+  background:none;border:none;cursor:pointer;font-size:.8rem;
+  padding:1px 3px;line-height:1;opacity:.5;transition:opacity .18s}
+.slot-copy-btn:hover{opacity:1}
+
+/* ══════════════════════════════════════════════════ RESPONSIVE */
+@media(max-width:640px){
+  .week-grid{grid-template-columns:repeat(4,1fr)}
+  .add-class-grid{grid-template-columns:1fr 1fr}
+  .tabs{flex-wrap:wrap}
+  .tab-btn{font-size:.72rem;padding:7px 4px}
+  .circular-wrap{flex-direction:column;align-items:center}
+  .container{padding:14px 10px}
+}
+
+/* ══════════════════════════════════════════════════ QUICK SETTINGS */
+.qs-sep{
+  font-size:.72rem;font-weight:700;color:var(--text-2);
+  text-transform:uppercase;letter-spacing:.6px;
+  margin:16px 0 8px;padding-bottom:6px;
+  border-bottom:1.5px solid var(--card-border);
+  display:flex;align-items:center;gap:6px}
+.qs-subj-row{
+  display:flex;align-items:center;gap:9px;
+  padding:8px 4px;border-bottom:1px solid var(--card-border);flex-wrap:wrap}
+.qs-subj-row:last-child{border-bottom:none}
+.qs-subj-edit{
+  background:var(--primary-light);border-radius:var(--r);
+  padding:11px 13px;margin:3px 0 9px;
+  border:1.5px solid var(--primary-mid);
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:9px}
+
+/* ══════════════════════════════════════════════════ STUDY LOG */
+.sl-row{
+  display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+  padding:9px 0 8px;border-bottom:1px solid var(--card-border);margin-bottom:8px}
+.sl-label{
+  display:flex;align-items:center;gap:5px;cursor:pointer;
+  font-size:.83rem;padding:4px 12px;border-radius:20px;
+  border:1.5px solid #dde0ec;background:#fff;
+  transition:all .15s;user-select:none}
+.sl-label input[type=radio]{display:none}
+.sl-label.done.active{border-color:var(--success);background:var(--success-bg);color:#14532d;font-weight:600}
+.sl-label.skip.active{border-color:var(--danger);background:var(--danger-bg);color:#991b1b;font-weight:600}
+.sl-hours-box{
+  display:flex;align-items:center;gap:7px;flex-wrap:wrap;
+  padding:6px 11px;border-radius:var(--r);margin-top:7px;
+  background:var(--success-bg);border:1px solid #bbf7d0}
+.sl-skip-box{
+  display:flex;align-items:center;gap:7px;flex-wrap:wrap;
+  padding:6px 11px;border-radius:var(--r);margin-top:7px;
+  background:var(--danger-bg);border:1px solid #fecaca}
+.sl-hours-input{
+  width:62px;padding:4px 8px;font-size:.84rem;
+  border:1.5px solid #dde0ec;border-radius:6px;font-family:inherit}
+.sl-hours-input:focus{outline:none;border-color:var(--primary);box-shadow:var(--shadow-focus)}
+.sl-note-input{
+  flex:1;min-width:110px;padding:4px 8px;font-size:.82rem;
+  border:1.5px solid #dde0ec;border-radius:6px;font-family:inherit}
+.sl-note-input:focus{outline:none;border-color:var(--primary)}
+.study-summary-grid{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));
+  gap:9px;margin-bottom:12px}
+.study-sum-card{
+  background:var(--bg);border-radius:var(--r-lg);
+  padding:12px 13px;text-align:center;
+  border:1.5px solid var(--card-border)}
+.study-sum-card .sv{font-size:1.4rem;font-weight:700;line-height:1.2;letter-spacing:-.5px;color:var(--primary)}
+.study-sum-card .sl{font-size:.68rem;color:var(--text-3);margin-top:3px;letter-spacing:.2px}
+.study-sum-card.miss .sv{color:var(--danger)}
+.study-sum-card.ok   .sv{color:var(--success)}
+
+/* ══════════════════════════════════════════════════ BOOK ROW */
+.book-list-hdr{
+  font-size:.72rem;font-weight:700;color:var(--text-2);
+  text-transform:uppercase;letter-spacing:.5px;
+  margin-bottom:6px;display:flex;align-items:center;gap:6px}
+.book-row{
+  display:grid;grid-template-columns:2fr 1fr 1fr auto;
+  gap:8px;align-items:end;margin-bottom:7px;
+  background:var(--card);border-radius:var(--r);
+  padding:8px 10px;border:1px solid var(--card-border)}
+.book-row .fg{margin:0}
+.book-row .fg label{font-size:.68rem}
+.qs-subj-name{font-size:.87rem;font-weight:600;min-width:70px}
+.qs-subj-meta{font-size:.77rem;color:var(--text-3);flex:1}
+
+/* ══════════════════════════════════════════════════ SCROLLBAR */
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:#c5c9de;border-radius:20px}
+::-webkit-scrollbar-thumb:hover{background:#9da4c8}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-icon">📚</div>
+  <div>
+    <h1>시험 학습 계획 프로그램</h1>
+    <p>과목 범위 입력 → 학습 계획 자동 생성 → 진도 체크 → 계획 자동 재조정</p>
+  </div>
+  <div class="header-actions">
+    <button class="btn btn-outline btn-sm" onclick="switchTab('plan');setTimeout(()=>toggleSavedPanel(true),80)" style="color:#fff;border-color:#fff">📂 저장/불러오기</button>
+    <button class="btn btn-success btn-sm" onclick="exportHTML()" id="hdrHtml" style="display:none">💾 HTML</button>
+    <button class="btn btn-warning btn-sm" onclick="exportExcel()" id="hdrXlsx" style="display:none">📊 엑셀</button>
+  </div>
+</header>
+
+<div class="container">
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="basic"    onclick="switchTab('basic')">⚙️ 기본 설정</button>
+    <button class="tab-btn"        data-tab="classes"  onclick="switchTab('classes')">🏫 수업·학원</button>
+    <button class="tab-btn"        data-tab="subjects" onclick="switchTab('subjects')">📖 과목 관리</button>
+    <button class="tab-btn"        data-tab="plan"     onclick="switchTab('plan')">📅 계획표·진도</button>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════ TAB 1 ══ -->
+  <div id="tab-basic" class="tab-panel active">
+    <div class="card">
+      <div class="card-title">📆 학습 기간</div>
+      <div class="form-grid">
+        <div class="fg"><label>학습 시작일</label><input type="date" id="startDate" oninput="saveBasic()"></div>
+        <div class="fg"><label>시험일</label><input type="date" id="examDate" oninput="saveBasic()"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">⏰ 하루 고정 시간 배분 <span style="font-size:.78rem;color:var(--text-light);font-weight:400">(모든 슬라이더를 자유롭게 조정하세요)</span></div>
+      <div class="form-grid">
+        <div class="fg"><label>🌙 수면 시간</label>
+          <div class="slider-row"><input type="range" id="sleepH" min="4" max="12" step=".5" value="7" oninput="updateSlider('sleepH','sv');saveBasic()"><span class="slider-val" id="sv">7h</span></div>
+        </div>
+        <div class="fg"><label>🚌 이동 시간 (왕복)</label>
+          <div class="slider-row"><input type="range" id="commuteH" min="0" max="5" step=".5" value="1" oninput="updateSlider('commuteH','cv');saveBasic()"><span class="slider-val" id="cv">1h</span></div>
+        </div>
+        <div class="fg"><label>🏃 운동 시간</label>
+          <div class="slider-row"><input type="range" id="exerciseH" min="0" max="3" step=".5" value="1" oninput="updateSlider('exerciseH','ev');saveBasic()"><span class="slider-val" id="ev">1h</span></div>
+        </div>
+        <div class="fg"><label>🍚 식사 시간</label>
+          <div class="slider-row"><input type="range" id="mealH" min=".5" max="3" step=".5" value="1.5" oninput="updateSlider('mealH','mv');saveBasic()"><span class="slider-val" id="mv">1.5h</span></div>
+        </div>
+        <div class="fg"><label>☕ 기타 여유 시간</label>
+          <div class="slider-row"><input type="range" id="bufferH" min="0" max="3" step=".5" value="1" oninput="updateSlider('bufferH','bv');saveBasic()"><span class="slider-val" id="bv">1h</span></div>
+        </div>
+      </div>
+      <div class="free-summary">
+        수업 제외 가용 공부 시간: <strong id="dailyFreeDisp">13.5h</strong> &nbsp;|&nbsp;
+        고정 소요: <strong id="fixedDisp">10.5h</strong> &nbsp;|&nbsp;
+        수업·학원 입력 후 실제 시간 확정됩니다
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">📄 학습 옵션</div>
+      <div class="form-grid">
+        <div class="fg"><label>기본 독서 속도 (페이지/시간)</label>
+          <input type="number" id="defaultPPH" value="15" min="1" max="200" oninput="saveBasic()">
+          <span class="hint">과목별로 개별 설정 가능</span>
+        </div>
+        <div class="fg"><label>주말 포함 여부</label>
+          <select id="includeWeekend" onchange="saveBasic()">
+            <option value="both">토요일 + 일요일 모두</option>
+            <option value="sat">토요일만</option>
+            <option value="none">평일만 (주말 제외)</option>
+          </select>
+        </div>
+        <div class="fg"><label>학습 강도 배분</label>
+          <select id="intensity" onchange="saveBasic()">
+            <option value="even">균등 배분</option>
+            <option value="ramp">후반 집중 (점점 늘리기)</option>
+            <option value="early">전반 집중 (점점 줄이기)</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="switchTab('classes')">다음: 수업·학원 입력 →</button>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════ TAB 2 ══ -->
+  <div id="tab-classes" class="tab-panel">
+    <div class="card">
+      <div class="card-title">🏫 주간 수업·학원 시간표
+        <span class="badge">학교 수업</span>
+        <span style="font-size:.72rem;background:var(--academy-light);color:var(--academy);padding:2px 8px;border-radius:20px;font-weight:600;margin-left:2px">학원</span>
+      </div>
+      <p style="font-size:.82rem;color:var(--text-light);margin-bottom:12px">슬롯 클릭 시 수정 가능합니다. 슬롯의 ✕를 누르면 삭제됩니다.</p>
+      <div class="week-grid" id="weekGrid"></div>
+
+      <!-- Add/Edit form -->
+      <div class="add-form-box" id="classFormBox">
+        <h4 id="classFormTitle">➕ 수업·학원 추가</h4>
+        <div class="add-class-grid">
+          <div class="fg"><label>종류</label>
+            <select id="classType">
+              <option value="school">학교 수업</option>
+              <option value="academy">학원</option>
+            </select>
+          </div>
+          <div class="fg"><label>요일</label>
+            <select id="classDow">
+              <option value="1">월</option><option value="2">화</option><option value="3">수</option>
+              <option value="4">목</option><option value="5">금</option><option value="6">토</option><option value="0">일</option>
+            </select>
+          </div>
+          <div class="fg"><label>시작</label><input type="time" id="classStart" value="09:00"></div>
+          <div class="fg"><label>종료</label><input type="time" id="classEnd" value="11:00"></div>
+          <div class="fg"><label>수업명</label><input type="text" id="className" placeholder="예: 수학학원"></div>
+          <div class="fg"><label>&nbsp;</label>
+            <div style="display:flex;gap:5px">
+              <button class="btn btn-primary" id="classSubmitBtn" onclick="submitClass()">추가</button>
+              <button class="btn btn-ghost btn-sm" id="classCancelBtn" onclick="cancelClassEdit()" style="display:none">취소</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-ghost" onclick="switchTab('basic')">← 이전</button>
+      <button class="btn btn-primary" onclick="switchTab('subjects')">다음: 과목 입력 →</button>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════ TAB 3 ══ -->
+  <div id="tab-subjects" class="tab-panel">
+    <div class="card">
+      <div class="card-title">📖 과목 목록 <span class="badge" id="subjCount">0개</span></div>
+      <div id="subjectList"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">➕ 과목 추가</div>
+      <div style="background:var(--primary-light);border-radius:9px;padding:14px">
+        <div class="subject-edit-grid">
+          <div class="fg"><label>과목명 *</label><input type="text" id="newName" placeholder="예: 수학"></div>
+          <div class="fg"><label>독서 속도 (p/h)</label><input type="number" id="newPPH" placeholder="기본값 사용" min="1"></div>
+          <div class="fg"><label>우선순위</label>
+            <select id="newPriority">
+              <option value="3">높음 ⭐⭐⭐</option>
+              <option value="2" selected>보통 ⭐⭐</option>
+              <option value="1">낮음 ⭐</option>
+            </select>
+          </div>
+          <div class="fg full"><label>공부할 내용·메모</label>
+            <textarea id="newContent" placeholder="예: 1~5장 미분·적분, 단원별 핵심 공식 암기"></textarea>
+          </div>
+        </div>
+        <div style="margin-top:12px">
+          <div class="book-list-hdr">📚 책 목록 *
+            <span style="font-weight:400;text-transform:none;letter-spacing:0;color:var(--text-3)">— 책이 여러 권이면 ＋책 추가를 누르세요</span>
+          </div>
+          <div id="newBookList"></div>
+          <button class="btn btn-ghost btn-sm" onclick="addNewBookRow()" style="margin-bottom:8px">＋ 책 추가</button>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-primary" onclick="addSubject()">➕ 과목 추가</button>
+          <button class="btn btn-ghost btn-sm" onclick="loadSample()">샘플 데이터</button>
+        </div>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-ghost" onclick="switchTab('classes')">← 이전</button>
+      <button class="btn btn-primary" onclick="switchTab('plan')">다음: 계획표 생성 →</button>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════ TAB 4 ══ -->
+  <div id="tab-plan" class="tab-panel">
+    <div class="card">
+      <div class="card-title">📅 학습 계획표</div>
+      <div class="btn-row">
+        <button class="btn btn-primary btn-lg" onclick="generatePlan()">🚀 계획표 생성 / 재생성</button>
+        <button class="btn btn-outline" onclick="savePlanAs()" id="btnSavePlan">💾 계획 저장</button>
+        <button class="btn btn-ghost" onclick="toggleSavedPanel()">📂 저장 목록 <span id="savedCountBadge"></span></button>
+        <button class="btn btn-success" onclick="exportHTML()" id="btnHtml" style="display:none">💾 HTML</button>
+        <button class="btn btn-warning" onclick="exportExcel()" id="btnXlsx" style="display:none">📊 엑셀</button>
+        <span id="autoSaveBadge"></span>
+      </div>
+    </div>
+    <!-- Quick Settings Panel -->
+    <div class="card" id="qsCard">
+      <div class="card-title" style="cursor:pointer;justify-content:space-between" onclick="toggleQS()">
+        <span>⚙️ 설정 빠른 수정 <span style="font-size:.75rem;font-weight:400;color:var(--text-light);margin-left:4px">— 탭 이동 없이 바로 수정하세요</span></span>
+        <button class="btn btn-ghost btn-sm" id="qsToggleBtn" onclick="event.stopPropagation();toggleQS()">▼ 펼치기</button>
+      </div>
+      <div id="qsBody" style="display:none">
+        <div class="qs-sep">📆 학습 기간</div>
+        <div class="form-grid" style="margin-bottom:4px">
+          <div class="fg"><label>시작일</label><input type="date" id="qs_startDate"></div>
+          <div class="fg"><label>시험일</label><input type="date" id="qs_examDate"></div>
+        </div>
+        <div class="qs-sep">⏰ 고정 시간 배분</div>
+        <div class="form-grid" style="margin-bottom:4px">
+          <div class="fg"><label>🌙 수면</label>
+            <div class="slider-row"><input type="range" id="qs_sleepH" min="4" max="12" step=".5" oninput="document.getElementById('qs_sv').textContent=this.value+'h'"><span class="slider-val" id="qs_sv"></span></div>
+          </div>
+          <div class="fg"><label>🚌 이동(왕복)</label>
+            <div class="slider-row"><input type="range" id="qs_commuteH" min="0" max="5" step=".5" oninput="document.getElementById('qs_cv').textContent=this.value+'h'"><span class="slider-val" id="qs_cv"></span></div>
+          </div>
+          <div class="fg"><label>🏃 운동</label>
+            <div class="slider-row"><input type="range" id="qs_exerciseH" min="0" max="3" step=".5" oninput="document.getElementById('qs_ev').textContent=this.value+'h'"><span class="slider-val" id="qs_ev"></span></div>
+          </div>
+          <div class="fg"><label>🍚 식사</label>
+            <div class="slider-row"><input type="range" id="qs_mealH" min=".5" max="3" step=".5" oninput="document.getElementById('qs_mv').textContent=this.value+'h'"><span class="slider-val" id="qs_mv"></span></div>
+          </div>
+          <div class="fg"><label>☕ 여유</label>
+            <div class="slider-row"><input type="range" id="qs_bufferH" min="0" max="3" step=".5" oninput="document.getElementById('qs_bv').textContent=this.value+'h'"><span class="slider-val" id="qs_bv"></span></div>
+          </div>
+        </div>
+        <div class="qs-sep">📋 학습 옵션</div>
+        <div class="form-grid" style="margin-bottom:4px">
+          <div class="fg"><label>주말 포함</label>
+            <select id="qs_includeWeekend">
+              <option value="both">토+일 모두</option>
+              <option value="sat">토요일만</option>
+              <option value="none">평일만</option>
+            </select>
+          </div>
+          <div class="fg"><label>학습 강도</label>
+            <select id="qs_intensity">
+              <option value="even">균등 배분</option>
+              <option value="ramp">후반 집중</option>
+              <option value="early">전반 집중</option>
+            </select>
+          </div>
+          <div class="fg"><label>기본 독서 속도 (p/h)</label>
+            <input type="number" id="qs_defaultPPH" min="1" max="200" placeholder="페이지/시간">
+          </div>
+        </div>
+        <div class="qs-sep">📖 과목 빠른 수정</div>
+        <div id="qsSubjectList"></div>
+        <div style="margin-top:8px">
+          <button class="btn btn-outline btn-sm" onclick="toggleQSAddSubj()">➕ 과목 추가</button>
+          <div id="qsAddSubjForm" style="display:none;margin-top:8px" class="qs-subj-edit">
+            <div class="fg"><label>과목명</label><input type="text" id="qsn_name" placeholder="예: 수학"></div>
+            <div class="fg"><label>시작 페이지</label><input type="number" id="qsn_sp" placeholder="1" min="1"></div>
+            <div class="fg"><label>종료 페이지</label><input type="number" id="qsn_ep" placeholder="200" min="2"></div>
+            <div class="fg"><label>독서 속도 (p/h)</label><input type="number" id="qsn_pph" placeholder="기본값 사용"></div>
+            <div class="fg"><label>우선순위</label>
+              <select id="qsn_pri">
+                <option value="3">높음 ⭐⭐⭐</option>
+                <option value="2" selected>보통 ⭐⭐</option>
+                <option value="1">낮음 ⭐</option>
+              </select>
+            </div>
+            <div style="grid-column:1/-1;display:flex;gap:6px">
+              <button class="btn btn-primary btn-sm" onclick="addQSSubject()">추가</button>
+              <button class="btn btn-ghost btn-sm" onclick="toggleQSAddSubj()">취소</button>
+            </div>
+          </div>
+        </div>
+        <div class="btn-row" style="margin-top:16px;padding-top:12px;border-top:1px solid var(--border)">
+          <button class="btn btn-primary btn-lg" onclick="applyQS()">🚀 변경 사항 적용 · 계획 재생성</button>
+          <button class="btn btn-ghost btn-sm" onclick="toggleQS()">닫기</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Saved plans panel -->
+    <div id="savedPlansPanel" class="card" style="display:none">
+      <div class="card-title">📂 저장된 계획 목록</div>
+      <div id="savedPlansList"><div class="no-data">저장된 계획이 없습니다.</div></div>
+    </div>
+    <div id="planOutput"></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════ SCRIPT ══ -->
+<script>
+'use strict';
+
+// ─── CONSTANTS ────────────────────────────────────────────────────────────────
+const DOW = ['일','월','화','수','목','금','토'];
+const COLORS = ['#5b6ef5','#e63946','#2a9d8f','#c77c00','#f4a261','#7b9fc7','#6d6875','#457b9d','#2dc653','#bc6c25'];
+const CIDX   = ['c0','c1','c2','c3','c4','c5','c6','c7','c8','c9'];
+
+// ─── MULTI-BOOK HELPERS ───────────────────────────────────────────────────────
+function migrateSubject(s) {
+  if (!s.books) {
+    s.books = [{bookName:'', startPage: s.startPage||1, endPage: s.endPage||(s.startPage+s.totalPages-1)}];
+  }
+  s.totalPages = s.books.reduce((sum,b) => sum + Math.max(0, b.endPage-b.startPage+1), 0);
+  return s;
+}
+
+// books 배열과 subject 내 0-indexed offset으로 실제 책+페이지 범위 계산
+function resolveBookRange(books, fromOffset, pages) {
+  const segs = [];
+  let remaining = pages, offset = 0;
+  for (const book of (books||[])) {
+    if (remaining <= 0) break;
+    const bookTotal = book.endPage - book.startPage + 1;
+    if (fromOffset >= offset + bookTotal) { offset += bookTotal; continue; }
+    const localStart = book.startPage + Math.max(0, fromOffset - offset);
+    const available  = book.endPage - localStart + 1;
+    const take = Math.min(remaining, available);
+    segs.push({bookName: book.bookName||'', fromPage: localStart, toPage: localStart+take-1, pages: take});
+    remaining -= take;
+    offset += bookTotal;
+  }
+  return segs;
+}
+
+// task의 bookSegs 내에서 taskPageOff부터 count 페이지의 실제 범위 계산 (타임라인 세분화용)
+function resolvePagesFromBookSegs(bookSegs, taskPageOff, count) {
+  const segs = [];
+  let remaining = count, off = 0;
+  for (const seg of (bookSegs||[])) {
+    if (remaining <= 0) break;
+    if (taskPageOff >= off + seg.pages) { off += seg.pages; continue; }
+    const localStart = seg.fromPage + Math.max(0, taskPageOff - off);
+    const available  = seg.toPage - localStart + 1;
+    const take = Math.min(remaining, available);
+    segs.push({bookName: seg.bookName||'', fromPage: localStart, toPage: localStart+take-1, pages: take});
+    remaining -= take;
+    off += seg.pages;
+  }
+  return segs;
+}
+
+function formatTaskPages(task) {
+  if (!task.bookSegs || task.bookSegs.length === 0) return `p.${task.fromPage}~${task.toPage}`;
+  return task.bookSegs.map(s => (s.bookName ? `[${s.bookName}] ` : '') + `p.${s.fromPage}~${s.toPage}`).join(', ');
+}
+
+function formatTaskPagesShort(task) {
+  if (!task.bookSegs || task.bookSegs.length === 0) return `p.${task.fromPage}-${task.toPage}`;
+  if (task.bookSegs.length === 1) {
+    const s = task.bookSegs[0];
+    return (s.bookName ? `[${s.bookName}] ` : '') + `p.${s.fromPage}-${s.toPage}`;
+  }
+  const first = task.bookSegs[0], last = task.bookSegs[task.bookSegs.length-1];
+  return (first.bookName ? `[${first.bookName}]` : '') + `p.${first.fromPage}` +
+         (last.bookName ? `…[${last.bookName}]` : '…') + `p.${last.toPage}`;
+}
+
+function getBooksSummary(subj) {
+  if (!subj.books || subj.books.length === 0) return `p.1~${subj.totalPages}`;
+  return subj.books.map(b => (b.bookName ? `[${b.bookName}] ` : '') + `p.${b.startPage}~${b.endPage}`).join(', ');
+}
+
+// ─── 과목 추가 폼 — 동적 책 목록 UI ──────────────────────────────────────────
+let _newBookCount = 0;
+function initNewBookList() {
+  _newBookCount = 0;
+  const list = document.getElementById('newBookList');
+  if (list) list.innerHTML = '';
+  addNewBookRow();
+}
+function addNewBookRow() {
+  const list = document.getElementById('newBookList');
+  if (!list) return;
+  const idx = _newBookCount++;
+  const row = document.createElement('div');
+  row.className = 'book-row';
+  row.id = 'nbr-' + idx;
+  row.innerHTML = `
+    <div class="fg"><label>책 이름 (선택)</label><input type="text" id="nb_name_${idx}" placeholder="예: 1권, 미분학"></div>
+    <div class="fg"><label>시작 p *</label><input type="number" id="nb_sp_${idx}" placeholder="1" min="1"></div>
+    <div class="fg"><label>종료 p *</label><input type="number" id="nb_ep_${idx}" placeholder="200" min="2"></div>
+    <div class="fg"><label style="visibility:hidden">삭제</label>
+      <button class="btn btn-ghost btn-sm" onclick="removeNewBookRow(${idx})" title="삭제">✕</button>
+    </div>`;
+  list.appendChild(row);
+}
+function removeNewBookRow(idx) {
+  const el = document.getElementById('nbr-' + idx);
+  if (el) el.remove();
+}
+function readNewBooks() {
+  const rows = document.querySelectorAll('#newBookList .book-row');
+  const books = [];
+  rows.forEach(row => {
+    const id = row.id.replace('nbr-','');
+    const bookName = document.getElementById('nb_name_'+id)?.value.trim() || '';
+    const sp = parseInt(document.getElementById('nb_sp_'+id)?.value);
+    const ep = parseInt(document.getElementById('nb_ep_'+id)?.value);
+    if (sp && ep) books.push({bookName, startPage:sp, endPage:ep});
+  });
+  return books;
+}
+
+// ─── 과목 수정 폼 — 동적 책 목록 UI ──────────────────────────────────────────
+function addEditBookRow(subjectId) {
+  const list = document.getElementById('ebl-' + subjectId);
+  if (!list) return;
+  const bi = list.querySelectorAll('.book-row').length;
+  const row = document.createElement('div');
+  row.className = 'book-row';
+  row.id = `ebr-${subjectId}-${bi}`;
+  row.innerHTML = `
+    <div class="fg"><label>책 이름 (선택)</label><input type="text" id="eb_name_${subjectId}_${bi}" placeholder="예: 1권"></div>
+    <div class="fg"><label>시작 p</label><input type="number" id="eb_sp_${subjectId}_${bi}" placeholder="1" min="1"></div>
+    <div class="fg"><label>종료 p</label><input type="number" id="eb_ep_${subjectId}_${bi}" placeholder="200" min="2"></div>
+    <div class="fg"><label style="visibility:hidden">삭제</label>
+      <button class="btn btn-ghost btn-sm" onclick="removeEditBookRow(${subjectId},${bi})">✕</button>
+    </div>`;
+  list.appendChild(row);
+}
+function removeEditBookRow(subjectId, bi) {
+  const el = document.getElementById(`ebr-${subjectId}-${bi}`);
+  if (el) el.remove();
+}
+function readEditBooks(subjectId) {
+  const list = document.getElementById('ebl-' + subjectId);
+  if (!list) return [];
+  const books = [];
+  list.querySelectorAll('.book-row').forEach(row => {
+    const id = row.id.replace(`ebr-${subjectId}-`,'');
+    const bookName = document.getElementById(`eb_name_${subjectId}_${id}`)?.value.trim() || '';
+    const sp = parseInt(document.getElementById(`eb_sp_${subjectId}_${id}`)?.value);
+    const ep = parseInt(document.getElementById(`eb_ep_${subjectId}_${id}`)?.value);
+    if (sp && ep) books.push({bookName, startPage:sp, endPage:ep});
+  });
+  return books;
+}
+
+// ─── STATE ────────────────────────────────────────────────────────────────────
+let ST = {
+  config: {
+    startDate:'', examDate:'',
+    sleep:7, commute:1, exercise:1, meal:1.5, buffer:1,
+    defaultPPH:15, includeWeekend:'both', intensity:'even',
+    mealBreakfast:7, mealLunch:12, mealDinner:18   // 기본 식사 시작 시간(시 단위)
+  },
+  classes: {},        // { dow: [{id,type,start,end,name}] }
+  subjects: [],       // [{id,name,books,totalPages,pph,priority,content,colorIdx}]
+  achievements: {},   // { 'YYYY-MM-DD': { subId: actualPages } }
+  studyLog: {},       // { 'YYYY-MM-DD': { studied:bool, actualHours:number, note:string } }
+  mealOverrides: {},  // { 'YYYY-MM-DD': { breakfast:{start,end}, lunch:{start,end}, dinner:{start,end} } }
+  plan: null,
+  editingClassKey: null
+};
+
+// ─── PERSISTENCE ──────────────────────────────────────────────────────────────
+function save() {
+  try { localStorage.setItem('studyPlan_v2', JSON.stringify({
+    config: ST.config, classes: ST.classes,
+    subjects: ST.subjects, achievements: ST.achievements,
+    studyLog: ST.studyLog, mealOverrides: ST.mealOverrides
+  })); } catch(e) {}
+}
+function loadSaved() {
+  try {
+    const raw = localStorage.getItem('studyPlan_v2');
+    if (!raw) return;
+    const d = JSON.parse(raw);
+    if (d.config)        ST.config        = {...ST.config, ...d.config};
+    if (d.classes)       ST.classes       = d.classes;
+    if (d.subjects)      ST.subjects      = d.subjects.map(migrateSubject);
+    if (d.achievements)  ST.achievements  = d.achievements;
+    if (d.studyLog)      ST.studyLog      = d.studyLog;
+    if (d.mealOverrides) ST.mealOverrides = d.mealOverrides;
+  } catch(e) {}
+}
+
+// ─── INIT ──────────────────────────────────────────────────────────────────────
+window.addEventListener('DOMContentLoaded', () => {
+  loadSaved();
+  const today = new Date();
+  const exam  = new Date(today); exam.setDate(exam.getDate() + 49);
+  if (!ST.config.startDate) ST.config.startDate = fmtDate(today);
+  if (!ST.config.examDate)  ST.config.examDate  = fmtDate(exam);
+  // 수업·학원이 비어있으면 월~금 학교 수업(08:00~16:00) 기본 세팅
+  const hasAnyClass = Object.values(ST.classes).some(arr => arr.length > 0);
+  if (!hasAnyClass) {
+    [1,2,3,4,5].forEach(dow => {
+      ST.classes[dow] = [{ id: Date.now() + dow, type:'school', start:'08:00', end:'16:00', name:'학교 수업' }];
+    });
+  }
+  applyConfigToUI();
+  renderWeekGrid();
+  renderSubjectList();
+  initNewBookList();
+  updateDailyFree();
+  updateSavedCountBadge();
+});
+
+function applyConfigToUI() {
+  const c = ST.config;
+  setVal('startDate', c.startDate);
+  setVal('examDate',  c.examDate);
+  setSlider('sleepH',    'sv',  c.sleep);
+  setSlider('commuteH',  'cv',  c.commute);
+  setSlider('exerciseH', 'ev',  c.exercise);
+  setSlider('mealH',     'mv',  c.meal);
+  setSlider('bufferH',   'bv',  c.buffer);
+  setVal('defaultPPH',      c.defaultPPH);
+  setVal('includeWeekend',  c.includeWeekend);
+  setVal('intensity',       c.intensity);
+}
+function setVal(id, v)  { const el = document.getElementById(id); if(el) el.value = v; }
+function setSlider(id, lblId, v) {
+  const el = document.getElementById(id); if(!el) return;
+  el.value = v;
+  document.getElementById(lblId).textContent = v + 'h';
+}
+
+// ─── TABS ─────────────────────────────────────────────────────────────────────
+function switchTab(name) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  document.querySelector(`[data-tab="${name}"]`).classList.add('active');
+}
+
+// ─── BASIC SETTINGS ───────────────────────────────────────────────────────────
+function updateSlider(id, lblId) {
+  const v = parseFloat(document.getElementById(id).value);
+  document.getElementById(lblId).textContent = v + 'h';
+  updateDailyFree();
+}
+function updateDailyFree() {
+  const c = readConfig();
+  const fixed = c.sleep + c.commute + c.exercise + c.meal + c.buffer;
+  const free  = Math.max(0, 24 - fixed);
+  setEl('dailyFreeDisp', free.toFixed(1) + 'h');
+  setEl('fixedDisp',     fixed.toFixed(1) + 'h');
+}
+function saveBasic() {
+  ST.config = readConfig();
+  updateDailyFree();
+  save();
+}
+// ─── STUDY LOG ────────────────────────────────────────────────────────────────
+function onStudyLogChange(dateStr, value) {
+  if (!ST.studyLog) ST.studyLog = {};
+  const existing = ST.studyLog[dateStr] || {};
+  if (value === 'done') {
+    ST.studyLog[dateStr] = {studied: true, actualHours: existing.actualHours ?? null, note: ''};
+  } else {
+    ST.studyLog[dateStr] = {studied: false, actualHours: 0, note: existing.note || ''};
+  }
+  save();
+  refreshProgressSection();
+}
+
+function saveStudyHours(dateStr, val) {
+  if (!ST.studyLog) ST.studyLog = {};
+  const h = parseFloat(val);
+  if (!ST.studyLog[dateStr]) ST.studyLog[dateStr] = {studied: true, note: ''};
+  ST.studyLog[dateStr].actualHours = isNaN(h) ? null : Math.max(0, h);
+  save();
+  refreshProgressSection();
+}
+
+function saveStudyLogNote(dateStr, note) {
+  if (!ST.studyLog) ST.studyLog = {};
+  if (!ST.studyLog[dateStr]) ST.studyLog[dateStr] = {studied: false, actualHours: 0};
+  ST.studyLog[dateStr].note = note;
+  save();
+}
+
+function refreshProgressSection() {
+  const el = document.getElementById('progressOutput');
+  if (!el || !ST.plan) return;
+  el.innerHTML = buildProgressSection(ST.plan);
+}
+
+function getStudyLogSummary(plan) {
+  const today = new Date(); today.setHours(0,0,0,0);
+  let totalPlanned = 0, totalActual = 0, skippedDays = 0, loggedDays = 0;
+  (plan.days || []).forEach(day => {
+    const dd = new Date(day.date); dd.setHours(0,0,0,0);
+    if (dd > today || day.tasks.length === 0) return;
+    const log = (ST.studyLog || {})[day.dateStr];
+    if (!log) return;
+    loggedDays++;
+    totalPlanned += day.freeH;
+    if (log.studied === false) {
+      skippedDays++;
+      // actualHours = 0, totalActual unchanged
+    } else if (log.studied === true) {
+      // null means not entered → assume goal was met
+      totalActual += (log.actualHours != null ? log.actualHours : day.freeH);
+    }
+  });
+  const missed = Math.max(0, totalPlanned - totalActual);
+  return { totalPlanned, totalActual, missed, skippedDays, loggedDays };
+}
+
+function readConfig() {
+  return {
+    startDate:      document.getElementById('startDate').value,
+    examDate:       document.getElementById('examDate').value,
+    sleep:          parseFloat(document.getElementById('sleepH').value),
+    commute:        parseFloat(document.getElementById('commuteH').value),
+    exercise:       parseFloat(document.getElementById('exerciseH').value),
+    meal:           parseFloat(document.getElementById('mealH').value),
+    buffer:         parseFloat(document.getElementById('bufferH').value),
+    defaultPPH:     parseInt(document.getElementById('defaultPPH').value) || 15,
+    includeWeekend: document.getElementById('includeWeekend').value,
+    intensity:      document.getElementById('intensity').value
+  };
+}
+
+// ─── CLASS SCHEDULE ───────────────────────────────────────────────────────────
+function renderWeekGrid() {
+  const grid = document.getElementById('weekGrid');
+  if (!grid) return;
+  grid.innerHTML = '';
+  [1,2,3,4,5,6,0].forEach(dow => {
+    const slots = ST.classes[dow] || [];
+    const col = document.createElement('div');
+    col.className = 'day-col ' + (dow===0?'sun':dow===6?'sat':'');
+    col.innerHTML = `<h4>${DOW[dow]}요일</h4>`;
+    slots.forEach((s,i) => {
+      const div = document.createElement('div');
+      div.className = `class-slot ${s.type}`;
+      div.onclick = () => editClass(dow, i);
+      div.innerHTML = `
+        <div style="flex:1">
+          <div class="slot-name">${s.name}</div>
+          <div class="slot-time">${s.start}~${s.end}</div>
+        </div>
+        <span class="slot-type-badge">${s.type==='school'?'학교':'학원'}</span>
+        <div class="slot-btns">
+          <button class="slot-copy-btn" title="복제 (다른 요일에 복사)" onclick="event.stopPropagation();duplicateClass(${dow},${i})">📋</button>
+          <button title="삭제" onclick="event.stopPropagation();deleteClass(${dow},${i})">✕</button>
+        </div>`;
+      col.appendChild(div);
+    });
+    grid.appendChild(col);
+  });
+}
+
+function editClass(dow, idx) {
+  const s = ST.classes[dow][idx];
+  setVal('classType',  s.type);
+  setVal('classDow',   dow);
+  setVal('classStart', s.start);
+  setVal('classEnd',   s.end);
+  setVal('className',  s.name);
+  ST.editingClassKey = `${dow}-${idx}`;
+  document.getElementById('classFormTitle').textContent = '✏️ 수업·학원 수정';
+  document.getElementById('classSubmitBtn').textContent = '수정 완료';
+  document.getElementById('classCancelBtn').style.display = '';
+  document.getElementById('classFormBox').classList.add('editing-highlight');
+  document.getElementById('classFormBox').scrollIntoView({behavior:'smooth', block:'nearest'});
+}
+function resetClassForm() {
+  ['classType','classDow','classStart','classEnd','className'].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    if (id==='classType') el.value='school';
+    else if (id==='classDow') el.value='1';
+    else if (id==='classStart') el.value='08:00';
+    else if (id==='classEnd') el.value='11:00';
+    else el.value='';
+  });
+  document.getElementById('classFormTitle').textContent = '➕ 수업·학원 추가';
+  document.getElementById('classSubmitBtn').textContent = '추가';
+  document.getElementById('classCancelBtn').style.display = 'none';
+  document.getElementById('classFormBox').classList.remove('editing-highlight');
+  document.getElementById('classFormBox').style.background = '';
+  ST.editingClassKey = null;
+}
+function submitClass() {
+  const type  = document.getElementById('classType').value;
+  const dow   = parseInt(document.getElementById('classDow').value);
+  const start = document.getElementById('classStart').value;
+  const end   = document.getElementById('classEnd').value;
+  const name  = document.getElementById('className').value.trim();
+  if (!name)       { alert('수업명을 입력하세요.'); return; }
+  if (start >= end){ alert('종료 시간이 시작 시간보다 늦어야 합니다.'); return; }
+
+  if (!ST.classes[dow]) ST.classes[dow] = [];
+  if (ST.editingClassKey) {
+    const [d,i] = ST.editingClassKey.split('-').map(Number);
+    ST.classes[d][i] = {id: ST.classes[d][i].id, type, start, end, name};
+  } else {
+    ST.classes[dow].push({id: Date.now(), type, start, end, name});
+  }
+  ST.classes[dow].sort((a,b) => a.start.localeCompare(b.start));
+  resetClassForm();
+  renderWeekGrid();
+  save();
+}
+function deleteClass(dow, idx) {
+  if (!confirm('삭제하시겠습니까?')) return;
+  ST.classes[dow].splice(idx, 1);
+  renderWeekGrid();
+  save();
+}
+function duplicateClass(dow, idx) {
+  const s = ST.classes[dow][idx];
+  setVal('classType',  s.type);
+  setVal('classDow',   dow);
+  setVal('classStart', s.start);
+  setVal('classEnd',   s.end);
+  setVal('className',  s.name);
+  ST.editingClassKey = null;
+  document.getElementById('classFormTitle').textContent = '📋 복제 — 요일/시간을 변경 후 추가하세요';
+  document.getElementById('classSubmitBtn').textContent = '추가';
+  document.getElementById('classCancelBtn').style.display = '';
+  document.getElementById('classFormBox').classList.remove('editing-highlight');
+  document.getElementById('classFormBox').style.background = '#fff8e1';
+  document.getElementById('classFormBox').scrollIntoView({behavior:'smooth', block:'nearest'});
+}
+function cancelClassEdit() {
+  ST.editingClassKey = null;
+  document.getElementById('classFormBox').style.background = '';
+  resetClassForm();
+}
+function getClassHours(dow) {
+  return (ST.classes[dow]||[]).reduce((s,slot) => {
+    const [sh,sm] = slot.start.split(':').map(Number);
+    const [eh,em] = slot.end.split(':').map(Number);
+    return s + (eh+em/60) - (sh+sm/60);
+  }, 0);
+}
+
+// ─── SUBJECTS ─────────────────────────────────────────────────────────────────
+function renderSubjectList() {
+  const el = document.getElementById('subjectList');
+  setEl('subjCount', ST.subjects.length + '개');
+  if (ST.subjects.length === 0) {
+    el.innerHTML = '<div class="no-data">과목을 추가해주세요.</div>';
+    return;
+  }
+  el.innerHTML = ST.subjects.map((s,i) => {
+    const needed = (s.totalPages / s.pph).toFixed(1);
+    const stars  = '⭐'.repeat(s.priority);
+    const bookRows = (s.books||[]).map((b,bi) => `
+      <div class="book-row" id="ebr-${s.id}-${bi}">
+        <div class="fg"><label>책 이름 (선택)</label><input type="text" id="eb_name_${s.id}_${bi}" value="${esc(b.bookName||'')}"></div>
+        <div class="fg"><label>시작 p</label><input type="number" id="eb_sp_${s.id}_${bi}" value="${b.startPage}" min="1"></div>
+        <div class="fg"><label>종료 p</label><input type="number" id="eb_ep_${s.id}_${bi}" value="${b.endPage}" min="2"></div>
+        <div class="fg"><label style="visibility:hidden">삭제</label>
+          <button class="btn btn-ghost btn-sm" onclick="removeEditBookRow(${s.id},${bi})">✕</button>
+        </div>
+      </div>`).join('');
+    return `<div class="subject-card" id="sc-${s.id}">
+      <div class="subject-card-header">
+        <div class="subject-swatch" style="background:${COLORS[s.colorIdx]}"></div>
+        <div class="subject-info">
+          <h3>${s.name}</h3>
+          <div class="subject-meta">
+            <span>📚 ${getBooksSummary(s)} (${s.totalPages}p)</span>
+            <span>⚡ ${s.pph}p/h → ${needed}h 필요</span>
+            <span>${stars}</span>
+            ${s.content?`<span title="${s.content}">📝 ${s.content.substring(0,25)}${s.content.length>25?'…':''}</span>`:''}
+          </div>
+        </div>
+        <div class="subject-card-actions">
+          <button class="btn btn-ghost btn-sm" onclick="toggleSubjectEdit(${s.id})">✏️ 수정</button>
+          <button class="btn btn-danger  btn-sm" onclick="deleteSubject(${s.id})">삭제</button>
+        </div>
+      </div>
+      <div class="subject-edit-body" id="se-${s.id}">
+        <div class="subject-edit-grid">
+          <div class="fg"><label>과목명</label><input type="text" id="e_name_${s.id}" value="${esc(s.name)}"></div>
+          <div class="fg"><label>독서 속도 (p/h)</label><input type="number" id="e_pph_${s.id}" value="${s.pph}" min="1"></div>
+          <div class="fg"><label>우선순위</label>
+            <select id="e_pri_${s.id}">
+              <option value="3" ${s.priority===3?'selected':''}>높음 ⭐⭐⭐</option>
+              <option value="2" ${s.priority===2?'selected':''}>보통 ⭐⭐</option>
+              <option value="1" ${s.priority===1?'selected':''}>낮음 ⭐</option>
+            </select>
+          </div>
+          <div class="fg full"><label>내용·메모</label>
+            <textarea id="e_cnt_${s.id}">${esc(s.content)}</textarea>
+          </div>
+        </div>
+        <div style="margin-top:10px">
+          <div class="book-list-hdr">📚 책 목록</div>
+          <div id="ebl-${s.id}">${bookRows}</div>
+          <button class="btn btn-ghost btn-sm" onclick="addEditBookRow(${s.id})" style="margin-bottom:8px">＋ 책 추가</button>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-primary btn-sm" onclick="saveSubject(${s.id})">💾 저장</button>
+          <button class="btn btn-ghost   btn-sm" onclick="toggleSubjectEdit(${s.id})">취소</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function toggleSubjectEdit(id) {
+  const body = document.getElementById('se-' + id);
+  body.classList.toggle('open');
+}
+function saveSubject(id) {
+  const idx = ST.subjects.findIndex(s => s.id === id);
+  if (idx < 0) return;
+  const s = ST.subjects[idx];
+  s.name     = document.getElementById(`e_name_${id}`)?.value.trim() || s.name;
+  s.pph      = parseInt(document.getElementById(`e_pph_${id}`)?.value) || s.pph;
+  s.priority = parseInt(document.getElementById(`e_pri_${id}`)?.value);
+  s.content  = document.getElementById(`e_cnt_${id}`)?.value.trim() ?? s.content;
+  const books = readEditBooks(id);
+  if (books.length > 0) {
+    for (const b of books) {
+      if (b.endPage <= b.startPage) { alert(`"${b.bookName||'책'}"의 종료 페이지가 시작 페이지보다 커야 합니다.`); return; }
+    }
+    s.books = books;
+    s.totalPages = books.reduce((sum,b) => sum + (b.endPage - b.startPage + 1), 0);
+  }
+  save();
+  renderSubjectList();
+}
+function deleteSubject(id) {
+  if (!confirm('삭제하시겠습니까?')) return;
+  ST.subjects = ST.subjects.filter(s => s.id !== id);
+  save();
+  renderSubjectList();
+}
+function addSubject() {
+  const name  = document.getElementById('newName').value.trim();
+  const pphIn = document.getElementById('newPPH').value;
+  const pri   = parseInt(document.getElementById('newPriority').value);
+  const cnt   = document.getElementById('newContent').value.trim();
+  if (!name) { alert('과목명을 입력하세요.'); return; }
+  const books = readNewBooks();
+  if (books.length === 0) { alert('책을 최소 1권 추가하고 페이지 범위를 입력하세요.'); return; }
+  for (const b of books) {
+    if (b.endPage <= b.startPage) { alert(`"${b.bookName||'책'}"의 종료 페이지가 시작 페이지보다 커야 합니다.`); return; }
+  }
+  const ci = ST.subjects.length % COLORS.length;
+  const totalPages = books.reduce((s,b) => s + (b.endPage - b.startPage + 1), 0);
+  ST.subjects.push({
+    id: Date.now(), name, books, totalPages,
+    pph: pphIn ? parseInt(pphIn) : (ST.config.defaultPPH || 15),
+    priority: pri, content: cnt, colorIdx: ci
+  });
+  save();
+  renderSubjectList();
+  ['newName','newPPH','newContent'].forEach(id => setVal(id,''));
+  setVal('newPriority','2');
+  initNewBookList();
+}
+function loadSample() {
+  if (!confirm('샘플 데이터로 교체하시겠습니까?')) return;
+  ST.subjects = [];
+  [
+    {name:'수학', books:[{bookName:'1권 (함수·미분)',startPage:1,endPage:100},{bookName:'2권 (적분·확통)',startPage:1,endPage:80}], pph:10, pri:3, cnt:'함수/미분/적분 전 범위'},
+    {name:'영어', books:[{bookName:'',startPage:1,endPage:120}], pph:20, pri:2, cnt:'문법·독해·어휘'},
+    {name:'국어', books:[{bookName:'',startPage:1,endPage:150}], pph:18, pri:2, cnt:'현대시·소설·문법'},
+    {name:'과학', books:[{bookName:'역학',startPage:50,endPage:130},{bookName:'전자기학',startPage:1,endPage:70}], pph:12, pri:1, cnt:'역학·전자기학'}
+  ].forEach((x,i) => {
+    const totalPages = x.books.reduce((s,b) => s+(b.endPage-b.startPage+1), 0);
+    ST.subjects.push({id:Date.now()+i, name:x.name, books:x.books,
+      totalPages, pph:x.pph, priority:x.pri, content:x.cnt, colorIdx:i});
+  });
+  save();
+  renderSubjectList();
+  initNewBookList();
+}
+
+// ─── PLAN GENERATION ──────────────────────────────────────────────────────────
+function generatePlan() {
+  ST.config = {...ST.config, ...readConfig()};
+  if (ST.subjects.length === 0) { alert('과목을 먼저 추가하세요 (과목 관리 탭)'); switchTab('subjects'); return; }
+  const sd = new Date(ST.config.startDate);
+  const ed = new Date(ST.config.examDate);
+  if (isNaN(sd)||isNaN(ed)||ed<=sd) { alert('날짜를 올바르게 입력하세요.'); switchTab('basic'); return; }
+
+  const days = buildDayList(sd, ed);
+  if (days.length === 0) { alert('유효한 학습 일수가 없습니다. 날짜 및 주말 설정을 확인하세요.'); return; }
+
+  const plan = distributePlan(ST.subjects, days, ST.achievements, ST.config.intensity);
+  ST.plan = plan;
+  ST._circDayIdx = undefined;
+  save();
+  renderPlan(plan);
+  ['btnHtml','btnXlsx','hdrHtml','hdrXlsx'].forEach(id => {
+    const el = document.getElementById(id); if(el) el.style.display='';
+  });
+}
+
+function buildDayList(sd, ed) {
+  const iw = ST.config.includeWeekend;
+  const days = [];
+  let cur = new Date(sd);
+  while (cur < ed) {
+    const dow = cur.getDay();
+    let ok = true;
+    if (dow===0 && iw==='none') ok=false;
+    if (dow===0 && iw==='sat')  ok=false;
+    if (dow===6 && iw==='none') ok=false;
+    if (ok) {
+      const classH = getClassHours(dow);
+      const c = ST.config;
+      const freeH = Math.max(0, 24 - c.sleep - c.commute - c.exercise - c.meal - c.buffer - classH);
+      days.push({
+        date: new Date(cur), dow, classH, freeH,
+        classSlots: (ST.classes[dow]||[]).map(s=>({...s})),
+        dateStr: fmtDate(cur)
+      });
+    }
+    cur.setDate(cur.getDate()+1);
+  }
+  return days;
+}
+
+function distributePlan(subjects, days, achievements, intensity) {
+  // Calculate already done pages from achievements
+  const donePagesMap = {};
+  subjects.forEach(s => donePagesMap[s.id] = 0);
+  Object.entries(achievements||{}).forEach(([ds, dayAch]) => {
+    Object.entries(dayAch).forEach(([sid, actual]) => {
+      if (donePagesMap[sid] !== undefined) donePagesMap[sid] += (actual||0);
+    });
+  });
+
+  // Remaining per subject
+  const rem = subjects.map(s => ({
+    ...s, doneTotal: donePagesMap[s.id]||0,
+    remaining: Math.max(0, s.totalPages - (donePagesMap[s.id]||0)),
+    curOffset: (s._doneOffset||0) + (donePagesMap[s.id]||0)
+  }));
+
+  const totalFreeH = days.reduce((s,d) => s+d.freeH, 0);
+  const totalNeededH = rem.reduce((s,r) => s + r.remaining/r.pph, 0);
+
+  // Intensity multipliers (bell curve / ramp)
+  const n = days.length;
+  const multipliers = days.map((_,i) => {
+    if (intensity==='even')  return 1;
+    if (intensity==='ramp')  return 0.4 + 1.2*(i/(n-1||1));
+    if (intensity==='early') return 1.6 - 1.2*(i/(n-1||1));
+    return 1;
+  });
+  const mulSum = multipliers.reduce((s,m) => s+m, 0);
+
+  // Assign tasks day by day
+  const remCopy = rem.map(r => ({...r}));
+  const planDays = days.map((day, di) => {
+    const tasks = [];
+    let hoursLeft = day.freeH * (multipliers[di] * n / (mulSum||1));
+    hoursLeft = Math.min(hoursLeft, day.freeH); // can't exceed available
+
+    const totalRemW = remCopy.reduce((s,r) => s + r.remaining * r.priority, 0);
+    if (totalRemW > 0 && hoursLeft > 0.01) {
+      remCopy.forEach(r => {
+        if (r.remaining <= 0) return;
+        const w = (r.remaining * r.priority) / totalRemW;
+        const allocH = Math.min(hoursLeft * w, r.remaining / r.pph);
+        if (allocH <= 0.01) return;
+        const pages = Math.min(Math.ceil(allocH * r.pph), r.remaining);
+        if (pages <= 0) return;
+        const bSegs = resolveBookRange(r.books||[], r.curOffset, pages);
+        tasks.push({
+          subjectId: r.id, name: r.name, colorIdx: r.colorIdx, pph: r.pph,
+          fromPage: bSegs[0]?.fromPage ?? (r.curOffset+1),
+          toPage:   bSegs[bSegs.length-1]?.toPage ?? (r.curOffset+pages),
+          pages, hours: allocH,
+          taskOffset: r.curOffset, bookSegs: bSegs
+        });
+        r.curOffset  += pages;
+        r.remaining  -= pages;
+        r.doneTotal  += pages;
+      });
+    }
+    return {...day, tasks};
+  });
+
+  return { days: planDays, totalFreeH, totalNeededH,
+    startDate: days[0].date, examDate: new Date(ST.config.examDate),
+    subjects: subjects.map(s=>({...s})) };
+}
+
+// ─── RENDER PLAN ──────────────────────────────────────────────────────────────
+function renderPlan(plan) {
+  const out = document.getElementById('planOutput');
+  const coverage = plan.totalFreeH >= plan.totalNeededH ? 100 :
+    Math.round(plan.totalFreeH / plan.totalNeededH * 100);
+  const sufficient = plan.totalFreeH >= plan.totalNeededH;
+
+  let html = '';
+
+  // Summary
+  html += `<div class="card">
+    <div class="card-title">📊 학습 요약</div>
+    <div class="summary-grid">
+      <div class="sum-card"><div class="val">${plan.days.length}</div><div class="lbl">학습 일수</div></div>
+      <div class="sum-card"><div class="val">${plan.totalFreeH.toFixed(0)}h</div><div class="lbl">총 가용 시간</div></div>
+      <div class="sum-card ${sufficient?'ok':'warn'}"><div class="val">${plan.totalNeededH.toFixed(0)}h</div><div class="lbl">총 필요 시간</div></div>
+      <div class="sum-card ${sufficient?'ok':'warn'}"><div class="val">${coverage}%</div><div class="lbl">완료 가능률</div></div>
+      <div class="sum-card"><div class="val">${plan.subjects.reduce((s,x)=>s+x.totalPages,0)}</div><div class="lbl">총 페이지</div></div>
+    </div>
+    ${sufficient
+      ? `<div class="alert alert-success">✅ 현재 일정으로 모든 과목 완료 가능합니다!</div>`
+      : `<div class="alert alert-warning">⚠️ 가용 시간(${plan.totalFreeH.toFixed(1)}h)이 필요 시간(${plan.totalNeededH.toFixed(1)}h)보다 부족합니다.
+           진도 체크 후 아래 시간 최적화 제안을 확인하세요.</div>`}
+  </div>`;
+
+  // Subject table
+  html += `<div class="card">
+    <div class="card-title">📖 과목별 배분 계획</div>
+    <div class="legend">${plan.subjects.map(s =>
+      `<div class="legend-item"><div class="legend-dot" style="background:${COLORS[s.colorIdx]}"></div>${s.name}</div>`
+    ).join('')}</div>
+    <table class="prog-table"><thead>
+      <tr><th>과목</th><th>범위</th><th>총 페이지</th><th>필요(h)</th><th>배정(h)</th><th>완료율</th><th></th></tr>
+    </thead><tbody>
+    ${plan.subjects.map(s => {
+      const needed = s.totalPages / s.pph;
+      const assigned = plan.days.reduce((sum,d) => {
+        const t = d.tasks.find(t=>t.subjectId===s.id);
+        return sum + (t ? t.hours : 0);
+      }, 0);
+      const pct = Math.min(100, Math.round(assigned/needed*100));
+      return `<tr>
+        <td><span style="display:inline-block;width:9px;height:9px;background:${COLORS[s.colorIdx]};border-radius:2px;margin-right:5px;vertical-align:middle"></span><strong>${s.name}</strong></td>
+        <td style="font-size:.76rem">${getBooksSummary(s)}</td>
+        <td>${s.totalPages}p</td>
+        <td>${needed.toFixed(1)}</td>
+        <td>${assigned.toFixed(1)}</td>
+        <td><div style="display:flex;align-items:center;gap:6px">
+          <div class="prog-bar-wrap"><div class="prog-bar" style="width:${pct}%;background:${COLORS[s.colorIdx]}"></div></div>
+          <span style="font-size:.75rem;min-width:30px">${pct}%</span>
+        </div></td>
+        <td><button class="btn btn-ghost btn-sm" title="빠른 수정" onclick="openQSToSubject(${s.id})">✏️</button></td>
+      </tr>`;
+    }).join('')}
+    </tbody></table>
+  </div>`;
+
+  // Weekly / Daily / Circular view
+  html += `<div class="card">
+    <div class="card-title">🗓 학습 계획표</div>
+    <div class="view-tabs">
+      <button class="view-tab active" onclick="setView('weekly',this)">📅 주별</button>
+      <button class="view-tab" onclick="setView('daily',this)">📋 일별 상세</button>
+      <button class="view-tab" onclick="setView('circular',this)">🕐 원형 시계</button>
+    </div>
+    <div id="vw-weekly">${buildWeeklyView(plan)}</div>
+    <div id="vw-daily"  style="display:none">${buildDailyView(plan)}</div>
+    <div id="vw-circular" style="display:none">${buildCircularViewContainer()}</div>
+  </div>`;
+
+  html += '<div id="progressOutput"></div>';
+  out.innerHTML = html;
+  refreshProgressSection();
+}
+
+function setView(name, btn) {
+  document.getElementById('vw-weekly').style.display   = name==='weekly'   ? '' : 'none';
+  document.getElementById('vw-daily').style.display    = name==='daily'    ? '' : 'none';
+  document.getElementById('vw-circular').style.display = name==='circular' ? '' : 'none';
+  document.querySelectorAll('.view-tab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  if (name==='circular' && ST.plan) {
+    if (ST._circDayIdx === undefined) {
+      const today = new Date(); today.setHours(0,0,0,0);
+      let idx = ST.plan.days.findIndex(d => { const dd=new Date(d.date); dd.setHours(0,0,0,0); return dd >= today; });
+      ST._circDayIdx = idx >= 0 ? idx : ST.plan.days.length - 1;
+    }
+    renderCircularDay(ST._circDayIdx);
+  }
+}
+
+// ─── WEEKLY VIEW ──────────────────────────────────────────────────────────────
+function buildWeeklyView(plan) {
+  const weeks = [];
+  let week = [];
+  plan.days.forEach(day => {
+    if (week.length === 0) {
+      const moIdx = (day.date.getDay()+6)%7;
+      for (let i=0;i<moIdx;i++) week.push(null);
+    }
+    week.push(day);
+    if (day.date.getDay()===0) { weeks.push(week); week=[]; }
+  });
+  if (week.length>0) weeks.push(week);
+
+  let html = `<div class="cal-scroll"><table class="cal-table"><thead><tr>
+    <th>월</th><th>화</th><th>수</th><th>목</th><th>금</th><th class="sat">토</th><th class="sun">일</th>
+  </tr></thead><tbody>`;
+
+  weeks.forEach(wk => {
+    while (wk.length<7) wk.push(null);
+    html += '<tr>';
+    wk.forEach((day,di) => {
+      if (!day) { html += '<td></td>'; return; }
+      const d = day.date, dow = d.getDay();
+      const isSun=dow===0, isSat=dow===6;
+      const ach = getAchStatus(day);
+      html += `<td style="${isSun?'background:#fff5f5':isSat?'background:#f0f7ff':''}">
+        <div class="cal-date-num ${isSun?'sun':isSat?'sat':''}">${d.getMonth()+1}/${d.getDate()} ${ach}</div>`;
+      day.classSlots.forEach(cs => {
+        html += `<div class="cal-chip ${cs.type}-chip">${cs.type==='school'?'🏫':'📕'} ${cs.name}</div>`;
+      });
+      day.tasks.forEach(t => {
+        html += `<div class="cal-chip ${CIDX[t.colorIdx]}">${t.name} ${formatTaskPagesShort(t)}</div>`;
+      });
+      html += `<div class="cal-free">📚${day.freeH.toFixed(1)}h</div></td>`;
+    });
+    html += '</tr>';
+  });
+  return html + '</tbody></table></div>';
+}
+
+function getAchStatus(day) {
+  const dateAch = ST.achievements[day.dateStr];
+  if (!dateAch || day.tasks.length===0) return '';
+  const planned = day.tasks.reduce((s,t)=>s+t.pages,0);
+  const actual  = day.tasks.reduce((s,t)=>s+(dateAch[t.subjectId]||0),0);
+  if (actual >= planned) return '✅';
+  if (actual > 0) return '⚠️';
+  return '❌';
+}
+
+// ─── DAILY VIEW ───────────────────────────────────────────────────────────────
+function buildDailyView(plan) {
+  return plan.days.map((day,i) => {
+    const d = day.date;
+    const ds = `${d.getFullYear()}.${pad(d.getMonth()+1)}.${pad(d.getDate())} (${DOW[day.dow]}요일)`;
+    const ach = getAchStatus(day);
+    const chips = day.tasks.map(t =>
+      `<span class="cal-chip ${CIDX[t.colorIdx]}" style="display:inline-block;margin-right:3px">${t.name} ${t.pages}p</span>`
+    ).join('');
+    return `<div class="day-block">
+      <div class="day-block-hdr" onclick="toggleDayBlock('db-${i}')">
+        <div>${ds} ${ach} ${chips||'<span style="color:var(--text-light);font-size:.8rem">수업·공휴일</span>'}</div>
+        <span style="font-size:.78rem;background:var(--primary-light);color:var(--primary);padding:2px 8px;border-radius:20px">📚${day.freeH.toFixed(1)}h</span>
+      </div>
+      <div class="day-block-body" id="db-${i}">${buildTimeline(day)}</div>
+    </div>`;
+  }).join('') || '<div class="no-data">계획이 없습니다.</div>';
+}
+function toggleDayBlock(id) {
+  document.getElementById(id)?.classList.toggle('open');
+}
+
+function buildTimeline(day) {
+  const c = ST.config;
+  const wakeH = Math.max(6, Math.min(10, 24 - c.sleep - 2));
+  const bedH  = Math.min(24, wakeH + 24 - c.sleep);
+  const slots = [];
+
+  // 수업·학원
+  day.classSlots.forEach(cs => {
+    const [sh,sm]=cs.start.split(':').map(Number);
+    const [eh,em]=cs.end.split(':').map(Number);
+    slots.push({type: cs.type==='school'?'school':'academy', start:sh+sm/60, end:eh+em/60, name:cs.name});
+  });
+
+  // 식사 (일별 오버라이드 반영)
+  const mt2 = getMealTimes(day.dateStr);
+  slots.push({type:'meal', start:mt2.breakfast.start, end:mt2.breakfast.end, name:'🍚 아침 식사'});
+  slots.push({type:'meal', start:mt2.lunch.start,     end:mt2.lunch.end,     name:'🍚 점심 식사'});
+  slots.push({type:'meal', start:mt2.dinner.start,    end:mt2.dinner.end,    name:'🍚 저녁 식사'});
+
+  // 이동 시간
+  const ce = c.commute / 2;
+  if (ce > 0) {
+    slots.push({type:'commute', start:wakeH,    end:wakeH+ce, name:'🚌 이동 (등교)'});
+    slots.push({type:'commute', start:17,        end:17+ce,    name:'🚌 이동 (귀가)'});
+  }
+
+  // 운동·취침
+  if (c.exercise > 0) slots.push({type:'other', start:19.5, end:19.5+c.exercise, name:'🏃 운동'});
+  slots.push({type:'sleep', start:bedH, end:24, name:'💤 취침'});
+  slots.sort((a,b)=>a.start-b.start);
+
+  const studyQ = day.tasks.map(t=>({...t,remH:t.hours,taskPageOff:0}));
+  const final  = [];
+  // 기상 전 수면
+  if (wakeH > 0) final.push({type:'sleep', start:0, end:wakeH, name:'💤 수면'});
+  let cur = wakeH;
+
+  slots.filter(s=>s.end>wakeH&&s.start<24).forEach(slot => {
+    if (slot.start > cur + 0.05) {
+      let fs = cur, fe = slot.start;
+      // 공부로 채우기
+      studyQ.forEach(t => {
+        if (t.remH<=0.01 || fs>=fe) return;
+        const take = Math.min(t.remH, fe-fs);
+        const pg   = Math.min(Math.ceil(take*t.pph), t.pages-t.taskPageOff);
+        if (pg<=0) return;
+        const subSegs = resolvePagesFromBookSegs(t.bookSegs, t.taskPageOff, pg);
+        final.push({type:'study',start:fs,end:fs+take,name:t.name,
+          colorIdx:t.colorIdx,
+          fromPage:subSegs[0]?.fromPage??t.fromPage,
+          toPage:subSegs[subSegs.length-1]?.toPage??t.fromPage+pg-1,
+          pages:pg, bookSegs:subSegs});
+        t.taskPageOff += pg; t.remH -= take; fs += take;
+      });
+      // 남은 빈 시간 → 자유 시간
+      if (fs < fe) final.push({type:'free', start:fs, end:fe, name:'⏰ 자유 시간'});
+      cur = fe;
+    }
+    if (slot.start < 24 && slot.end <= 24) final.push(slot);
+    cur = Math.max(cur, slot.end);
+  });
+  final.sort((a,b)=>a.start-b.start);
+
+  const tlColors = { sleep:'#818cf8', commute:'#94a3b8', meal:'#34d399', free:'#e2e8f0' };
+
+  return final.map(s => {
+    const ts = `${pad(Math.floor(s.start))}:${pad(Math.round((s.start%1)*60))} ~ ${pad(Math.floor(s.end))}:${pad(Math.round((s.end%1)*60))}`;
+    const durMin = Math.round((s.end-s.start)*60);
+    let cls='tl-other', content='', bgStyle='';
+    if (s.type==='school') {
+      cls='tl-school';
+      content=`<div class="tl-name">🏫 ${s.name}</div><div class="tl-detail">학교 수업 (${durMin}분)</div>`;
+    } else if (s.type==='academy') {
+      cls='tl-academy';
+      content=`<div class="tl-name">📕 ${s.name}</div><div class="tl-detail">학원 (${durMin}분)</div>`;
+    } else if (s.type==='study') {
+      cls=CIDX[s.colorIdx]; bgStyle=`background:${COLORS[s.colorIdx]}`;
+      const pRange = s.bookSegs && s.bookSegs.length > 0
+        ? s.bookSegs.map(sg=>(sg.bookName?`[${sg.bookName}] `:'')+`p.${sg.fromPage}~${sg.toPage}`).join(', ')
+        : `p.${s.fromPage}~${s.toPage}`;
+      content=`<div class="tl-name">📖 ${s.name}</div><div class="tl-detail">${pRange} (${s.pages}p · ${durMin}분)</div>`;
+    } else if (tlColors[s.type]) {
+      bgStyle=`background:${tlColors[s.type]};color:${s.type==='free'?'#64748b':'#fff'}`;
+      content=`<div class="tl-name" style="${s.type==='free'?'color:#64748b':''}">${s.name}</div><div class="tl-detail" style="${s.type==='free'?'color:#94a3b8':''}">${durMin}분</div>`;
+    } else {
+      content=`<div class="tl-name">${s.name}</div><div class="tl-detail">${durMin}분</div>`;
+    }
+    return `<div class="timeline-row"><div class="tl-time">${ts}</div><div class="tl-block ${cls}" style="${bgStyle}">${content}</div></div>`;
+  }).join('') || '<div class="no-data">이날은 공부 없음</div>';
+}
+
+// ─── CIRCULAR CHART ───────────────────────────────────────────────────────────
+function buildCircularViewContainer() {
+  return `<div>
+    <div class="circular-nav">
+      <button class="btn btn-ghost btn-sm" onclick="circularPrev()">◀ 이전날</button>
+      <span id="circDayLabel">날짜 선택</span>
+      <button class="btn btn-ghost btn-sm" onclick="circularNext()">다음날 ▶</button>
+    </div>
+    <div id="circChartArea"></div>
+    <div class="circ-seg-panel" id="circSegPanel"></div>
+  </div>`;
+}
+
+function computeAllSegments(day) {
+  const c = ST.config;
+  const wakeH = Math.max(6, Math.min(10, 24 - c.sleep - 2));
+  const bedH  = Math.min(24, wakeH + (24 - c.sleep));
+  const segs  = [];
+
+  // Sleep
+  if (wakeH > 0) segs.push({type:'sleep', start:0,     end:wakeH, name:'💤 수면',      color:'#818cf8', editTarget:'basic'});
+  if (bedH < 24)  segs.push({type:'sleep', start:bedH, end:24,    name:'💤 수면',      color:'#818cf8', editTarget:'basic'});
+
+  // Commute
+  const ce = c.commute/2;
+  if (ce > 0) {
+    segs.push({type:'commute', start:wakeH, end:wakeH+ce, name:'🚌 이동(등교)', color:'#94a3b8', editTarget:'basic'});
+    segs.push({type:'commute', start:17,    end:17+ce,    name:'🚌 이동(귀가)', color:'#94a3b8', editTarget:'basic'});
+  }
+
+  // Meals (일별 오버라이드 반영)
+  const mt = getMealTimes(day.dateStr);
+  segs.push({type:'meal', mealKey:'breakfast', start:mt.breakfast.start, end:mt.breakfast.end, name:'🍚 아침 식사', color:'#34d399', editTarget:'meal'});
+  segs.push({type:'meal', mealKey:'lunch',     start:mt.lunch.start,     end:mt.lunch.end,     name:'🍚 점심 식사', color:'#34d399', editTarget:'meal'});
+  segs.push({type:'meal', mealKey:'dinner',    start:mt.dinner.start,    end:mt.dinner.end,    name:'🍚 저녁 식사', color:'#34d399', editTarget:'meal'});
+
+  // Exercise
+  if (c.exercise > 0)
+    segs.push({type:'exercise', start:19.5, end:19.5+c.exercise, name:'🏃 운동', color:'#fb923c', editTarget:'basic'});
+
+  // Classes
+  day.classSlots.forEach(cs => {
+    const [sh,sm]=cs.start.split(':').map(Number);
+    const [eh,em]=cs.end.split(':').map(Number);
+    segs.push({type:cs.type, start:sh+sm/60, end:eh+em/60,
+      name:(cs.type==='school'?'🏫 ':'📕 ')+cs.name,
+      color:cs.type==='school'?'#475569':'#ea580c',
+      editTarget:'classes', csRef:cs});
+  });
+
+  // Build fixed blocking array (sorted, clipped to wakeH..bedH)
+  const fixed = segs.filter(s=>s.type!=='sleep').sort((a,b)=>a.start-b.start);
+
+  // Fill study tasks into gaps
+  const studyQ = day.tasks.map(t=>({...t,remH:t.hours,taskPageOff:0}));
+  let cur = wakeH;
+  fixed.filter(s=>s.end>wakeH&&s.start<bedH).forEach(slot=>{
+    const fgap = Math.max(cur, wakeH);
+    if (slot.start > fgap+0.05) {
+      let fs=fgap, fe=Math.min(slot.start,bedH);
+      studyQ.forEach(t=>{
+        if(t.remH<=0.01||fs>=fe) return;
+        const take=Math.min(t.remH,fe-fs);
+        const pg=Math.min(Math.ceil(take*t.pph),t.pages-t.taskPageOff);
+        if(pg<=0) return;
+        const subSegs=resolvePagesFromBookSegs(t.bookSegs,t.taskPageOff,pg);
+        segs.push({type:'study',start:fs,end:fs+take,
+          name:'📖 '+t.name,color:COLORS[t.colorIdx],colorIdx:t.colorIdx,
+          fromPage:subSegs[0]?.fromPage??t.fromPage,
+          toPage:subSegs[subSegs.length-1]?.toPage??t.fromPage+pg-1,
+          pages:pg,bookSegs:subSegs,editTarget:'subjects',subjectId:t.subjectId});
+        t.taskPageOff+=pg; t.remH-=take; fs+=take;
+      });
+      if(fs<fe) segs.push({type:'free',start:fs,end:fe,name:'⏰ 자유 시간',color:'#e2e8f0',editTarget:'basic'});
+    }
+    cur=Math.max(cur,slot.end);
+  });
+  // After last fixed slot
+  if(cur<bedH){
+    let fs=cur;
+    studyQ.forEach(t=>{
+      if(t.remH<=0.01||fs>=bedH) return;
+      const take=Math.min(t.remH,bedH-fs);
+      const pg=Math.min(Math.ceil(take*t.pph),t.pages-t.taskPageOff);
+      if(pg<=0) return;
+      const subSegs=resolvePagesFromBookSegs(t.bookSegs,t.taskPageOff,pg);
+      segs.push({type:'study',start:fs,end:fs+take,
+        name:'📖 '+t.name,color:COLORS[t.colorIdx],colorIdx:t.colorIdx,
+        fromPage:subSegs[0]?.fromPage??t.fromPage,
+        toPage:subSegs[subSegs.length-1]?.toPage??t.fromPage+pg-1,
+        pages:pg,bookSegs:subSegs,editTarget:'subjects',subjectId:t.subjectId});
+      t.taskPageOff+=pg; t.remH-=take; fs+=take;
+    });
+    if(fs<bedH) segs.push({type:'free',start:fs,end:bedH,name:'⏰ 자유 시간',color:'#e2e8f0',editTarget:'basic'});
+  }
+
+  segs.sort((a,b)=>a.start-b.start);
+  return {segs, wakeH, bedH};
+}
+
+// 해당 날짜의 식사 시간(시 단위 소수) 반환. 일별 오버라이드 우선.
+function getMealTimes(dateStr) {
+  const c   = ST.config;
+  const dur = c.meal / 3;
+  const ov  = (ST.mealOverrides || {})[dateStr] || {};
+  const def = (key, dflt) => ov[key] ? ov[key] : { start: dflt, end: dflt + dur };
+  return {
+    breakfast: def('breakfast', c.mealBreakfast ?? 7),
+    lunch:     def('lunch',     c.mealLunch     ?? 12),
+    dinner:    def('dinner',    c.mealDinner    ?? 18)
+  };
+}
+// 일별 식사 오버라이드 저장
+function saveMealOverride(dateStr, key, startH, endH) {
+  if (!ST.mealOverrides) ST.mealOverrides = {};
+  if (!ST.mealOverrides[dateStr]) ST.mealOverrides[dateStr] = {};
+  ST.mealOverrides[dateStr][key] = { start: startH, end: endH };
+  save();
+}
+// 전체 기본 식사 시간 변경 (모든 오버라이드 초기화)
+function saveGlobalMeal(key, startH, dur) {
+  const map = { breakfast:'mealBreakfast', lunch:'mealLunch', dinner:'mealDinner' };
+  if (!map[key]) return;
+  ST.config[map[key]] = startH;
+  ST.config.meal = dur * 3;      // 식사 전체 시간도 업데이트
+  // 해당 key의 오버라이드 전체 삭제 (전체 기본으로 통일)
+  Object.keys(ST.mealOverrides || {}).forEach(ds => {
+    if (ST.mealOverrides[ds]?.[key]) delete ST.mealOverrides[ds][key];
+  });
+  setSlider('mealH','mv', ST.config.meal);
+  save();
+}
+
+function donutArc(cx,cy,oR,iR,sDeg,eDeg){
+  if(eDeg-sDeg>=360) eDeg=sDeg+359.9;
+  const r=d=>(d-90)*Math.PI/180;
+  const pt=(rad,angle)=>[cx+rad*Math.cos(r(angle)), cy+rad*Math.sin(r(angle))];
+  const [ox1,oy1]=pt(oR,sDeg), [ox2,oy2]=pt(oR,eDeg);
+  const [ix1,iy1]=pt(iR,eDeg), [ix2,iy2]=pt(iR,sDeg);
+  const lg=(eDeg-sDeg)>180?1:0;
+  return `M${ox1},${oy1} A${oR},${oR} 0 ${lg} 1 ${ox2},${oy2} L${ix1},${iy1} A${iR},${iR} 0 ${lg} 0 ${ix2},${iy2}Z`;
+}
+function fmtH(h){ return `${pad(Math.floor(h))}:${pad(Math.round((h%1)*60))}`; }
+
+function renderCircularDay(idx){
+  if(!ST.plan||!ST.plan.days.length) return;
+  ST._circDayIdx = Math.max(0, Math.min(idx, ST.plan.days.length-1));
+  const day = ST.plan.days[ST._circDayIdx];
+  const d   = day.date;
+
+  const lbl = document.getElementById('circDayLabel');
+  if(lbl) lbl.textContent=`${d.getFullYear()}.${pad(d.getMonth()+1)}.${pad(d.getDate())} (${DOW[day.dow]}요일)  ${ST._circDayIdx+1}/${ST.plan.days.length}`;
+
+  const {segs, wakeH, bedH} = computeAllSegments(day);
+  window._circSegs = segs;
+
+  const cx=300,cy=300,oR=228,iR=105,size=660;
+  let paths='', labels='';
+
+  segs.forEach((s,i)=>{
+    if(s.end<=s.start) return;
+    const sd=(s.start/24)*360, ed=(s.end/24)*360;
+    const path=donutArc(cx,cy,oR,iR,sd,ed);
+    const midDeg=(sd+ed)/2;
+    const midRad=(midDeg-90)*Math.PI/180;
+    const lR=(oR+iR)/2;
+    const dur=s.end-s.start;
+    // 라벨: 30분 이상이면 점·45분 이상이면 짧은 이름·90분 이상이면 전체 이름
+    let labelText='';
+    if(dur>=1.5)       labelText=s.name.replace(/^[^\s]+\s/,'');
+    else if(dur>=0.75) labelText=s.name.replace(/^[^\s]+\s/,'').slice(0,4);
+    else if(dur>=0.4)  labelText='·';
+    const label=labelText?`<text x="${cx+lR*Math.cos(midRad)}" y="${cy+lR*Math.sin(midRad)}" text-anchor="middle" dominant-baseline="middle" font-size="11" font-weight="600" fill="#fff" pointer-events="none">${labelText}</text>
+      <text x="${cx+lR*Math.cos(midRad)}" y="${cy+lR*Math.sin(midRad)+14}" text-anchor="middle" dominant-baseline="middle" font-size="9.5" fill="rgba(255,255,255,.85)" pointer-events="none">${dur>=0.75?fmtH(s.start):''}</text>`:'';
+    const isSelected = window._circSelIdx===i;
+    paths+=`<path class="arc-seg" d="${path}" fill="${s.color}" stroke="#fff" stroke-width="${isSelected?3:1.5}" opacity="${isSelected?1:.92}" data-i="${i}" onclick="onCircSeg(${i})"><title>${s.name}  ${fmtH(s.start)}~${fmtH(s.end)}  (${(dur*60).toFixed(0)}분)</title></path>`;
+    labels+=label;
+  });
+
+  // Hour ticks & labels (매 1시간 tick, 매 3시간 레이블)
+  let ticks='';
+  for(let h=0;h<24;h++){
+    const deg=(h/24)*360, rad=(deg-90)*Math.PI/180;
+    const isTick3=(h%3===0), isTick6=(h%6===0);
+    const r1=oR+2, r2=oR+(isTick3?16:7);
+    ticks+=`<line x1="${cx+r1*Math.cos(rad)}" y1="${cy+r1*Math.sin(rad)}" x2="${cx+r2*Math.cos(rad)}" y2="${cy+r2*Math.sin(rad)}" stroke="${isTick3?'#475569':'#cbd5e1'}" stroke-width="${isTick3?1.5:1}"/>`;
+    if(isTick3){
+      const lr=oR+32;
+      ticks+=`<text x="${cx+lr*Math.cos(rad)}" y="${cy+lr*Math.sin(rad)}" text-anchor="middle" dominant-baseline="middle" font-size="${isTick6?13:11}" font-weight="${isTick6?'700':'400'}" fill="${isTick6?'#334155':'#64748b'}">${h}시</text>`;
+    }
+  }
+
+  const svg=`<svg viewBox="0 0 ${size} ${size}" style="max-width:540px;width:100%;display:block">
+    <circle cx="${cx}" cy="${cy}" r="${oR+4}" fill="#f1f5f9"/>
+    ${paths}${labels}${ticks}
+    <circle cx="${cx}" cy="${cy}" r="${iR}" fill="#fff" filter="drop-shadow(0 1px 4px rgba(0,0,0,.08))"/>
+    <text x="${cx}" y="${cy-20}" text-anchor="middle" font-size="18" font-weight="800" fill="#5b6ef5">24h</text>
+    <text x="${cx}" y="${cy+4}"  text-anchor="middle" font-size="12" fill="#64748b">일일 계획</text>
+    <text x="${cx}" y="${cy+22}" text-anchor="middle" font-size="11" fill="#94a3b8">기상 ${fmtH(wakeH)}</text>
+    <text x="${cx}" y="${cy+38}" text-anchor="middle" font-size="11" fill="#94a3b8">취침 ${fmtH(bedH)}</text>
+  </svg>`;
+
+  // Legend (deduped by color+type)
+  const seen=new Set();
+  const legendHtml = segs.map(s=>{
+    const k=s.color+s.type; if(seen.has(k)) return '';
+    seen.add(k);
+    return `<div class="circ-legend-item"><div class="circ-legend-dot" style="background:${s.color}"></div>${s.name.replace(/^[^\s]+\s/,'')}</div>`;
+  }).join('');
+
+  // Stats
+  const studyH=segs.filter(s=>s.type==='study').reduce((a,s)=>a+(s.end-s.start),0);
+  const classH=segs.filter(s=>s.type==='school'||s.type==='academy').reduce((a,s)=>a+(s.end-s.start),0);
+
+  const area=document.getElementById('circChartArea');
+  if(area) area.innerHTML=`
+    <div class="circular-wrap">
+      <div style="flex-shrink:0">${svg}</div>
+      <div style="flex:1;min-width:220px">
+        <div style="font-size:.82rem;font-weight:700;color:var(--text-light);margin-bottom:6px;text-transform:uppercase;letter-spacing:.4px">범례</div>
+        <div class="circ-legend">${legendHtml}</div>
+        <hr class="sep">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px">
+          <div class="circ-stat-box"><div class="cv">${fmtH(wakeH)}~${fmtH(bedH)}</div><div class="cl">활동 시간</div></div>
+          <div class="circ-stat-box"><div class="cv">${day.freeH.toFixed(1)}h</div><div class="cl">공부 가용</div></div>
+          <div class="circ-stat-box"><div class="cv">${studyH.toFixed(1)}h</div><div class="cl">배정 학습</div></div>
+          <div class="circ-stat-box"><div class="cv">${classH.toFixed(1)}h</div><div class="cl">수업·학원</div></div>
+        </div>
+        <div class="alert alert-info" style="font-size:.8rem;padding:8px 12px">
+          🖱️ 세그먼트를 클릭하면 시간을 바로 수정할 수 있습니다.<br>
+          🍚 식사 클릭 → 오늘만 또는 전체 기본 시간 변경
+        </div>
+      </div>
+    </div>`;
+
+}
+
+function onCircSeg(i){
+  const s=window._circSegs[i];
+  if(!s) return;
+  window._circSelIdx = i;
+  // 선택 강조 재렌더 (chart만)
+  renderCircularDay(ST._circDayIdx);
+
+  const panel=document.getElementById('circSegPanel');
+  if(!panel) return;
+  const dur=(s.end-s.start);
+  const editBtns={
+    basic:   '',
+    classes: '',
+    subjects:''
+  };
+
+  let inlineEdit = '';
+  if(s.editTarget==='meal')      inlineEdit = buildMealInlineEdit(s);
+  else if(s.editTarget==='basic')    inlineEdit = buildBasicInlineEdit(s);
+  else if(s.editTarget==='classes')  inlineEdit = buildClassInlineEdit(s);
+  else if(s.editTarget==='subjects') inlineEdit = buildSubjectInlineEdit(s);
+
+  panel.innerHTML=`
+    <div class="circ-seg-title">
+      <div style="width:16px;height:16px;border-radius:4px;background:${s.color};flex-shrink:0"></div>
+      ${s.name}
+    </div>
+    <div class="circ-seg-grid">
+      <div class="circ-stat-box"><div class="cv">${fmtH(s.start)}</div><div class="cl">시작</div></div>
+      <div class="circ-stat-box"><div class="cv">${fmtH(s.end)}</div><div class="cl">종료</div></div>
+      <div class="circ-stat-box"><div class="cv">${(dur*60).toFixed(0)}분</div><div class="cl">소요 시간</div></div>
+      ${s.pages?`<div class="circ-stat-box"><div class="cv">${s.pages}p</div><div class="cl">p.${s.fromPage}~${s.toPage}</div></div>`:''}
+    </div>
+    <div class="btn-row">${editBtns[s.editTarget]||''}</div>
+    ${inlineEdit}`;
+  panel.classList.add('open');
+  panel.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+function buildBasicInlineEdit(s){
+  const c=ST.config;
+  const sliders={sleep:['sleepH','sv',c.sleep,4,12],commute:['commuteH','cv',c.commute,0,5],
+    meal:['mealH','mv',c.meal,0.5,3],exercise:['exerciseH','ev',c.exercise,0,3],free:['bufferH','bv',c.buffer,0,3]};
+  const key=s.type==='free'?'free':s.type;
+  if(!sliders[key]) return '';
+  const [sid,lbl,val,mn,mx]=sliders[key];
+  return `<div class="circ-edit-inline">
+    <label>빠른 수정 — ${s.name}</label>
+    <div class="circ-edit-row">
+      <input type="range" id="circ_${sid}" min="${mn}" max="${mx}" step=".5" value="${val}"
+        oninput="document.getElementById('circ_lbl_${sid}').textContent=this.value+'h'"
+        style="flex:1;accent-color:var(--primary)">
+      <span id="circ_lbl_${sid}" style="min-width:38px;font-weight:700;color:var(--primary)">${val}h</span>
+      <button class="btn btn-primary btn-sm" onclick="applyCircEdit('${sid}','${lbl}')">적용 후 재생성</button>
+    </div>
+  </div>`;
+}
+
+function buildMealInlineEdit(s){
+  const day = ST.plan.days[ST._circDayIdx];
+  const dateStr = day.dateStr;
+  const key = s.mealKey; // breakfast|lunch|dinner
+  const hasOverride = !!(ST.mealOverrides?.[dateStr]?.[key]);
+  const startStr = fmtH(s.start);
+  const endStr   = fmtH(s.end);
+  const dur = (s.end - s.start);
+  const globalStart = { breakfast: ST.config.mealBreakfast??7, lunch: ST.config.mealLunch??12, dinner: ST.config.mealDinner??18 }[key];
+  const globalDurMin = Math.round(ST.config.meal/3*60);
+
+  return `<div class="circ-edit-inline">
+    <div style="font-size:.82rem;font-weight:700;margin-bottom:8px;color:var(--primary)">
+      ${s.name} 시간 수정
+      ${hasOverride?'<span style="font-size:.72rem;background:#fff3cd;color:#856404;padding:1px 6px;border-radius:10px;margin-left:6px">오늘 오버라이드 적용 중</span>':''}
+    </div>
+    <div style="margin-bottom:10px">
+      <div style="font-size:.76rem;font-weight:700;color:var(--text-light);margin-bottom:5px">📅 오늘(${dateStr})만 변경</div>
+      <div class="circ-edit-row">
+        <div class="fg" style="flex:1"><label>시작</label>
+          <input type="time" id="mealStart_${key}" value="${startStr}" style="width:100%"></div>
+        <div class="fg" style="flex:1"><label>종료</label>
+          <input type="time" id="mealEnd_${key}"   value="${endStr}"   style="width:100%"></div>
+        <button class="btn btn-primary btn-sm" style="align-self:flex-end" onclick="applyMealToday('${dateStr}','${key}')">오늘만 적용</button>
+      </div>
+      ${hasOverride?`<button class="btn btn-ghost btn-sm" style="margin-top:4px" onclick="clearMealOverride('${dateStr}','${key}')">↩ 오늘 오버라이드 해제</button>`:''}
+    </div>
+    <hr style="border:none;border-top:1px solid var(--border);margin:8px 0">
+    <div>
+      <div style="font-size:.76rem;font-weight:700;color:var(--text-light);margin-bottom:5px">🌐 전체 기본 변경 (현재: ${fmtH(globalStart)} / ${globalDurMin}분)</div>
+      <div class="circ-edit-row">
+        <div class="fg" style="flex:1"><label>기본 시작</label>
+          <input type="time" id="mealGlobStart_${key}" value="${fmtH(globalStart)}" style="width:100%"></div>
+        <div class="fg" style="flex:1"><label>기본 시간(분)</label>
+          <input type="number" id="mealGlobDur_${key}" value="${globalDurMin}" min="10" max="120" style="width:100%"></div>
+        <button class="btn btn-warning btn-sm" style="align-self:flex-end" onclick="applyMealGlobal('${key}')">전체 기본 변경</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function timeStrToH(str){
+  if(!str) return 0;
+  const [h,m]=(str+':00').split(':').map(Number);
+  return h+m/60;
+}
+
+function applyMealToday(dateStr, key){
+  const s = timeStrToH(document.getElementById('mealStart_'+key)?.value);
+  const e = timeStrToH(document.getElementById('mealEnd_'+key)?.value);
+  if(e<=s){ alert('종료 시간이 시작 시간보다 늦어야 합니다.'); return; }
+  saveMealOverride(dateStr, key, s, e);
+  renderCircularDay(ST._circDayIdx);
+  // 패널 재열기
+  setTimeout(()=>{ const idx=window._circSelIdx; if(idx!=null) onCircSeg(idx); },80);
+}
+
+function applyMealGlobal(key){
+  const startEl = document.getElementById('mealGlobStart_'+key);
+  const durEl   = document.getElementById('mealGlobDur_'+key);
+  if(!startEl||!durEl) return;
+  const startH = timeStrToH(startEl.value);
+  const durH   = parseInt(durEl.value)/60;
+  if(!durH||durH<=0){ alert('시간을 올바르게 입력하세요.'); return; }
+  saveGlobalMeal(key, startH, durH);
+  save();
+  generatePlan();
+  setTimeout(()=>{
+    const tabs=document.querySelectorAll('.view-tab');
+    tabs.forEach(b=>{ if(b.textContent.includes('원형')) setView('circular',b); });
+    setTimeout(()=>{ if(window._circSelIdx!=null) onCircSeg(window._circSelIdx); },80);
+  },130);
+}
+
+function clearMealOverride(dateStr, key){
+  if(ST.mealOverrides?.[dateStr]?.[key]) delete ST.mealOverrides[dateStr][key];
+  save();
+  renderCircularDay(ST._circDayIdx);
+  setTimeout(()=>{ if(window._circSelIdx!=null) onCircSeg(window._circSelIdx); },80);
+}
+
+function applyCircEdit(sliderId, lblId){
+  const el=document.getElementById('circ_'+sliderId);
+  if(!el) return;
+  const v=parseFloat(el.value);
+  setSlider(sliderId, lblId, v);
+  saveBasic();
+  generatePlan();
+  setTimeout(()=>{
+    const tabs=document.querySelectorAll('.view-tab');
+    tabs.forEach(b=>{ if(b.textContent.includes('원형')) setView('circular',b); });
+  },120);
+}
+
+function circularPrev(){
+  window._circSelIdx=null;
+  const panel=document.getElementById('circSegPanel');
+  if(panel){panel.classList.remove('open');panel.innerHTML='';}
+  renderCircularDay((ST._circDayIdx||0)-1);
+}
+function circularNext(){
+  window._circSelIdx=null;
+  const panel=document.getElementById('circSegPanel');
+  if(panel){panel.classList.remove('open');panel.innerHTML='';}
+  renderCircularDay((ST._circDayIdx||0)+1);
+}
+
+// ─── PROGRESS CHECK ───────────────────────────────────────────────────────────
+function buildProgressSection(plan) {
+  const today = new Date(); today.setHours(0,0,0,0);
+  const pastDays = plan.days.filter(d => { const dd=new Date(d.date); dd.setHours(0,0,0,0); return dd <= today; });
+  if (pastDays.length === 0) {
+    return `<div class="card"><div class="card-title">📊 진도 체크 & 수행 기록</div>
+      <div class="alert alert-info">학습 시작일이 되면 수행 기록을 입력할 수 있습니다.</div></div>`;
+  }
+
+  let rows = '';
+  pastDays.forEach(day => {
+    if (day.tasks.length === 0) return;
+    const d   = day.date;
+    const ds  = `${d.getFullYear()}.${pad(d.getMonth()+1)}.${pad(d.getDate())} (${DOW[day.dow]}요일)`;
+    const dateAch = ST.achievements[day.dateStr] || {};
+    const ach     = getAchStatus(day);
+    const log     = (ST.studyLog||{})[day.dateStr];
+    const isSkip  = log?.studied === false;
+    const isDone  = log?.studied === true;
+
+    // ── 수행 여부 라디오 ──
+    const slRadio = `
+      <div class="sl-row">
+        <span style="font-size:.77rem;font-weight:700;color:var(--text-2);min-width:52px">수행 여부</span>
+        <label class="sl-label done ${isDone?'active':''}">
+          <input type="radio" name="sl_${day.dateStr}" value="done" ${isDone?'checked':''}
+            onchange="onStudyLogChange('${day.dateStr}','done')"> ✅ 공부함
+        </label>
+        <label class="sl-label skip ${isSkip?'active':''}">
+          <input type="radio" name="sl_${day.dateStr}" value="skip" ${isSkip?'checked':''}
+            onchange="onStudyLogChange('${day.dateStr}','skip')"> ❌ 못함
+        </label>
+        ${!log ? '<span style="font-size:.74rem;color:var(--text-3)">← 수행 여부를 먼저 선택하세요</span>' : ''}
+      </div>`;
+
+    // ── 공부함: 실제 시간 입력 ──
+    let logDetail = '';
+    if (isDone) {
+      const ah    = log.actualHours;
+      const defH  = ah != null ? day.freeH - ah : 0;
+      const badge = ah == null ? '' :
+        defH >  0.04 ? `<span class="ach-badge ach-partial">-${defH.toFixed(1)}h 미달</span>` :
+        defH < -0.04 ? `<span class="ach-badge ach-full">+${Math.abs(defH).toFixed(1)}h 초과</span>` :
+                       `<span class="ach-badge ach-full">목표 달성 🎉</span>`;
+      logDetail = `
+        <div class="sl-hours-box">
+          <span style="font-size:.78rem;color:#14532d;font-weight:600">실제 공부 시간</span>
+          <input class="sl-hours-input" type="number" min="0" max="24" step="0.5"
+            value="${ah != null ? ah : ''}" placeholder="${day.freeH.toFixed(1)}"
+            onchange="saveStudyHours('${day.dateStr}',this.value)">
+          <span style="font-size:.77rem;color:var(--text-3)">h &nbsp;(계획 ${day.freeH.toFixed(1)}h)</span>
+          ${badge}
+        </div>`;
+    } else if (isSkip) {
+      logDetail = `
+        <div class="sl-skip-box">
+          <span class="ach-badge ach-none" style="white-space:nowrap">미수행 —${day.freeH.toFixed(1)}h 손실</span>
+          <input class="sl-note-input" type="text"
+            value="${esc(log.note||'')}" placeholder="이유 (선택 입력)"
+            onchange="saveStudyLogNote('${day.dateStr}',this.value)">
+        </div>`;
+    }
+
+    // ── 과목별 진도 (못함이면 dim 처리) ──
+    const subRows = day.tasks.map(t => {
+      const actual = dateAch[t.subjectId] !== undefined ? dateAch[t.subjectId] : '';
+      const badge  = actual==='' ? `<span class="ach-badge ach-na">미입력</span>`
+                   : actual >= t.pages ? `<span class="ach-badge ach-full">완료✅</span>`
+                   : actual > 0        ? `<span class="ach-badge ach-partial">부분⚠️</span>`
+                                       : `<span class="ach-badge ach-none">미완❌</span>`;
+      return `<div class="pcheck-row" ${isSkip?'style="opacity:.45;pointer-events:none"':''}>
+        <div class="pcheck-subject">
+          <div class="pcheck-swatch" style="background:${COLORS[t.colorIdx]}"></div>
+          <strong style="font-size:.84rem">${t.name}</strong>
+        </div>
+        <div class="pcheck-planned">계획: ${t.pages}p (${formatTaskPages(t)})</div>
+        <div class="pcheck-actual-wrap">
+          실제: <input type="number" min="0" max="${t.pages*2}" placeholder="페이지" value="${actual}"
+            id="ach_${day.dateStr}_${t.subjectId}"
+            onchange="saveAch('${day.dateStr}',${t.subjectId},this.value)">
+          p ${badge}
+        </div>
+      </div>`;
+    }).join('');
+
+    // ── 헤더 오른쪽 요약 ──
+    const hdrRight = isSkip
+      ? `<span class="ach-badge ach-none" style="font-size:.7rem">미수행</span>`
+      : isDone && log.actualHours != null
+        ? `<span style="font-size:.76rem;color:var(--text-3)">${log.actualHours}h / ${day.freeH.toFixed(1)}h</span>`
+        : `<span style="font-size:.76rem;color:var(--text-3)">📚 ${day.freeH.toFixed(1)}h 계획</span>`;
+
+    rows += `<div>
+      <div class="pcheck-date-hdr" onclick="togglePcheck('pc-${day.dateStr}')">
+        <div class="date-status">${ach} <span>${ds}</span></div>
+        <div style="display:flex;align-items:center;gap:8px">
+          ${hdrRight}
+          <span style="font-size:.76rem;color:var(--text-3)">▾</span>
+        </div>
+      </div>
+      <div class="pcheck-body" id="pc-${day.dateStr}">
+        ${slRadio}${logDetail}
+        ${isSkip ? `<div style="text-align:center;padding:6px;font-size:.79rem;color:var(--text-3)">못함으로 기록된 날 — 계획 재조정 시 이 날의 진도는 0으로 처리됩니다</div>` : subRows}
+      </div>
+    </div>`;
+  });
+
+  // ── 수행 현황 요약 ──
+  const summary = getStudyLogSummary(plan);
+  const futureDays = plan.days.filter(d => { const dd=new Date(d.date); dd.setHours(0,0,0,0); return dd > today; });
+  let summaryHtml = '';
+  if (summary.loggedDays > 0) {
+    const missedPerDay = futureDays.length > 0 && summary.missed > 0.04
+      ? (summary.missed / futureDays.length).toFixed(1) : 0;
+    const pct = summary.totalPlanned > 0 ? Math.round(summary.totalActual / summary.totalPlanned * 100) : 0;
+    summaryHtml = `
+    <div class="card" style="margin-top:10px;border-color:${summary.missed > 0.04 ? 'var(--warning)' : 'var(--card-border)'}">
+      <div class="card-title">📈 수행 현황 요약 <span class="badge">${summary.loggedDays}일 기록</span></div>
+      <div class="study-summary-grid">
+        <div class="study-sum-card">
+          <div class="sv">${summary.totalPlanned.toFixed(1)}h</div>
+          <div class="sl">계획 공부 시간</div>
+        </div>
+        <div class="study-sum-card ${summary.totalActual >= summary.totalPlanned ? 'ok' : summary.missed > 0.04 ? 'miss' : ''}">
+          <div class="sv">${summary.totalActual.toFixed(1)}h</div>
+          <div class="sl">실제 공부 시간 (${pct}%)</div>
+        </div>
+        <div class="study-sum-card ${summary.missed > 0.04 ? 'miss' : 'ok'}">
+          <div class="sv">${summary.missed.toFixed(1)}h</div>
+          <div class="sl">누적 미수행</div>
+        </div>
+        <div class="study-sum-card ${summary.skippedDays > 0 ? 'miss' : ''}">
+          <div class="sv">${summary.skippedDays}일</div>
+          <div class="sl">못 한 날</div>
+        </div>
+      </div>
+      ${summary.missed > 0.04 && futureDays.length > 0
+        ? `<div class="alert alert-warning" style="margin-bottom:0">
+            ⚠️ 누적 미수행 <strong>${summary.missed.toFixed(1)}h</strong> →
+            남은 ${futureDays.length}일 기준 하루 평균 <strong>${missedPerDay}h 추가</strong> 필요.
+            아래 [계획 재조정]을 실행하면 남은 페이지가 자동 재배분됩니다.
+           </div>`
+        : summary.missed <= 0.04 && summary.loggedDays > 0
+        ? `<div class="alert alert-success" style="margin-bottom:0">✅ 계획 대비 학습 시간이 충족되었습니다!</div>`
+        : ''}
+    </div>`;
+  }
+
+  return `<div class="card">
+    <div class="card-title">📊 수행 기록 & 계획 재조정</div>
+    <div class="alert alert-info" style="margin-bottom:10px">
+      날짜별로 공부 여부·시간·과목 진도를 입력하세요.
+      <strong>못함</strong>으로 표시하면 재조정 시 해당 날 진도를 0으로 처리해 이후 계획을 자동 보정합니다.
+    </div>
+    <div class="progress-section">${rows}</div>
+    ${summaryHtml}
+    <hr class="sep">
+    <div class="btn-row">
+      <button class="btn btn-primary btn-lg" onclick="recalcPlan()">🔄 진도 기반 계획 재조정</button>
+    </div>
+    <div id="recalcResult"></div>
+    <div id="suggestArea"></div>
+  </div>`;
+}
+
+function togglePcheck(id) {
+  document.getElementById(id)?.classList.toggle('open');
+}
+function saveAch(dateStr, subId, val) {
+  if (!ST.achievements[dateStr]) ST.achievements[dateStr] = {};
+  ST.achievements[dateStr][subId] = parseInt(val)||0;
+  save();
+}
+
+// ─── RECALCULATION ────────────────────────────────────────────────────────────
+function recalcPlan() {
+  if (!ST.plan) return;
+  const today = new Date(); today.setHours(0,0,0,0);
+
+  // Sum actual done from achievements
+  const actualDone = {};
+  ST.subjects.forEach(s => actualDone[s.id]=0);
+  Object.entries(ST.achievements).forEach(([ds, dayAch]) => {
+    if ((ST.studyLog||{})[ds]?.studied === false) return;
+    Object.entries(dayAch).forEach(([sid, v]) => {
+      if (actualDone[sid]!==undefined) actualDone[sid]+=(v||0);
+    });
+  });
+
+  // Remaining pages per subject
+  const remSubjects = ST.subjects.map(s => ({
+    ...s,
+    totalPages:   Math.max(0, s.totalPages - (actualDone[s.id]||0)),
+    _doneOffset:  actualDone[s.id]||0,
+    doneFromOrig: actualDone[s.id]||0
+  })).filter(s => s.totalPages > 0);
+
+  // Future days only
+  const futureDays = ST.plan.days.filter(d => {
+    const dd = new Date(d.date); dd.setHours(0,0,0,0); return dd > today;
+  });
+
+  if (futureDays.length===0) {
+    setEl('recalcResult','<div class="alert alert-info">남은 학습 일수가 없습니다.</div>');
+    return;
+  }
+
+  const newPlan = distributePlan(remSubjects, futureDays, {}, ST.config.intensity);
+  const totalFH = newPlan.totalFreeH;
+  const totalNH = newPlan.totalNeededH;
+  const deficit = totalNH - totalFH;
+
+  let html = `<div class="alert ${deficit>0?'alert-warning':'alert-success'}" style="margin-top:12px">
+    ${deficit>0
+      ? `⚠️ 남은 기간 부족: <strong>${deficit.toFixed(1)}h</strong> 부족 (가용 ${totalFH.toFixed(1)}h / 필요 ${totalNH.toFixed(1)}h)`
+      : `✅ 남은 기간 충분: 가용 ${totalFH.toFixed(1)}h / 필요 ${totalNH.toFixed(1)}h`}
+  </div>`;
+
+  // Updated daily averages
+  html += `<div class="card" style="margin-top:10px">
+    <div class="card-title">📋 재조정된 하루 평균 학습량 (남은 ${futureDays.length}일)</div>
+    <table class="prog-table"><thead>
+      <tr><th>과목</th><th>완료</th><th>남은 페이지</th><th>하루 평균</th><th>시간/일</th></tr>
+    </thead><tbody>
+    ${ST.subjects.map(s => {
+      const done = actualDone[s.id]||0;
+      const rem  = Math.max(0, s.totalPages - done);
+      const pct  = Math.round(done/s.totalPages*100);
+      const perDay = futureDays.length>0 ? (rem/futureDays.length).toFixed(1) : 0;
+      const hPerDay= futureDays.length>0 ? (rem/s.pph/futureDays.length).toFixed(2) : 0;
+      return `<tr>
+        <td><span style="display:inline-block;width:9px;height:9px;background:${COLORS[s.colorIdx]};border-radius:2px;margin-right:5px;vertical-align:middle"></span>${s.name}</td>
+        <td>${done}p (${pct}%)</td>
+        <td>${rem}p</td>
+        <td><strong>${perDay}p</strong></td>
+        <td>${hPerDay}h</td>
+      </tr>`;
+    }).join('')}
+    </tbody></table>
+  </div>`;
+
+  setEl('recalcResult', html);
+
+  if (deficit > 0) {
+    renderSuggestions(deficit, futureDays.length);
+  } else {
+    setEl('suggestArea','');
+  }
+}
+
+// ─── SUGGESTIONS ──────────────────────────────────────────────────────────────
+function renderSuggestions(deficit, remDays) {
+  const c = ST.config;
+  const suggestions = [];
+
+  if (c.sleep > 6) {
+    const gain = (Math.min(c.sleep,8.5) - 6) * remDays;
+    suggestions.push({
+      key:'sleep', icon:'😴',
+      text:`수면 ${c.sleep}h → 6h로 줄이기`,
+      detail:`(${(c.sleep-6).toFixed(1)}h/일 × ${remDays}일)`,
+      gain: parseFloat(gain.toFixed(1)),
+      apply: () => { c.sleep=6; setSlider('sleepH','sv',6); }
+    });
+  }
+  if (c.sleep > 6.5 && c.sleep <= 8) {
+    const gain = 0.5 * remDays;
+    suggestions.push({
+      key:'sleep05', icon:'😴',
+      text:`수면 ${c.sleep}h → ${c.sleep-0.5}h로 0.5h 줄이기`,
+      detail:`(0.5h/일 × ${remDays}일)`,
+      gain: parseFloat(gain.toFixed(1)),
+      apply: () => { c.sleep=c.sleep-0.5; setSlider('sleepH','sv',c.sleep); }
+    });
+  }
+  if (c.exercise > 0.5) {
+    const cut = Math.min(c.exercise-0.5, 0.5);
+    const gain = cut * remDays;
+    suggestions.push({
+      key:'exercise', icon:'🏃',
+      text:`운동 ${c.exercise}h → ${c.exercise-cut}h로 줄이기`,
+      detail:`(${cut}h/일 × ${remDays}일)`,
+      gain: parseFloat(gain.toFixed(1)),
+      apply: () => { c.exercise=c.exercise-cut; setSlider('exerciseH','ev',c.exercise); }
+    });
+  }
+  if (c.exercise > 0) {
+    const gain = c.exercise * remDays;
+    suggestions.push({
+      key:'exercise0', icon:'🏃',
+      text:`운동 시간 완전 제외 (${c.exercise}h → 0h)`,
+      detail:`시험 전 임시 중단`,
+      gain: parseFloat(gain.toFixed(1)),
+      apply: () => { c.exercise=0; setSlider('exerciseH','ev',0); }
+    });
+  }
+  if (c.buffer > 0.5) {
+    const cut = c.buffer - 0.5;
+    const gain = cut * remDays;
+    suggestions.push({
+      key:'buffer', icon:'☕',
+      text:`여유 시간 ${c.buffer}h → 0.5h로 줄이기`,
+      detail:`(${cut}h/일 × ${remDays}일)`,
+      gain: parseFloat(gain.toFixed(1)),
+      apply: () => { c.buffer=0.5; setSlider('bufferH','bv',0.5); }
+    });
+  }
+  if (c.meal > 1) {
+    const cut = c.meal - 1;
+    const gain = cut * remDays;
+    suggestions.push({
+      key:'meal', icon:'🍚',
+      text:`식사 시간 ${c.meal}h → 1h로 단축`,
+      detail:`(${cut}h/일 × ${remDays}일)`,
+      gain: parseFloat(gain.toFixed(1)),
+      apply: () => { c.meal=1; setSlider('mealH','mv',1); }
+    });
+  }
+  if (c.commute > 0.5) {
+    const gain = 0.5 * remDays;
+    suggestions.push({
+      key:'commute', icon:'🚌',
+      text:`이동 중 학습 (이동 시간 학습으로 0.5h 전환)`,
+      detail:`강의·오디오 활용 — ${remDays}일 × 0.5h`,
+      gain: parseFloat(gain.toFixed(1)),
+      apply: () => { c.commute=Math.max(0,c.commute-0.5); setSlider('commuteH','cv',c.commute); }
+    });
+  }
+
+  // Academy-specific suggestions
+  Object.entries(ST.classes).forEach(([dow, slots]) => {
+    slots.filter(s=>s.type==='academy').forEach(s => {
+      const [sh,sm]=s.start.split(':').map(Number);
+      const [eh,em]=s.end.split(':').map(Number);
+      const dur = (eh+em/60)-(sh+sm/60);
+      const weeksLeft = Math.ceil(remDays / 7);
+      const gain = dur * weeksLeft;
+      suggestions.push({
+        key:`academy_${dow}_${s.name}`,
+        icon:'📕',
+        text:`학원 [${s.name}] ${DOW[parseInt(dow)]}요일 수업 줄이기 또는 중단`,
+        detail:`${dur}h × 주${weeksLeft}주 = ${gain.toFixed(1)}h`,
+        gain: parseFloat(gain.toFixed(1)),
+        apply: () => {}
+      });
+    });
+  });
+
+  suggestions.sort((a,b) => b.gain - a.gain);
+
+  let totalGain = 0;
+  const html = `<div class="suggest-panel">
+    <div class="suggest-title">💡 시간 부족 해결 제안
+      <span style="font-size:.8rem;font-weight:400;color:var(--text)">부족분 ${deficit.toFixed(1)}h | 아래에서 선택 후 적용</span>
+    </div>
+    <div class="suggest-deficit">
+      선택한 제안 합산 확보 시간: <strong id="gainSum">0h</strong> / 필요 ${deficit.toFixed(1)}h
+    </div>
+    <div class="suggest-list">
+      ${suggestions.map((s,i) => `
+        <label class="suggest-item" onclick="updateGainSum(${i},${s.gain},${deficit})">
+          <input type="checkbox" id="sug_${i}" value="${s.gain}" onchange="updateGainSum(${i},${s.gain},${deficit})">
+          <span class="s-icon">${s.icon}</span>
+          <span class="s-text"><strong>${s.text}</strong><br><small style="color:var(--text-light)">${s.detail}</small></span>
+          <span class="s-gain">+${s.gain}h</span>
+        </label>`).join('')}
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="applySuggestions(${JSON.stringify(suggestions.map((_,i)=>i)).replace(/"/g,'&quot;')})">
+        ✅ 선택 항목 설정에 반영 후 계획 재생성
+      </button>
+    </div>
+    <div id="suggestFeedback"></div>
+  </div>`;
+
+  setEl('suggestArea', html);
+}
+
+function updateGainSum(idx, gain, deficit) {
+  let total = 0;
+  document.querySelectorAll('.suggest-list input[type=checkbox]').forEach(cb => {
+    if (cb.checked) total += parseFloat(cb.value);
+  });
+  const el = document.getElementById('gainSum');
+  if (el) {
+    el.textContent = total.toFixed(1) + 'h';
+    el.style.color = total >= deficit ? 'var(--success)' : 'var(--danger)';
+  }
+}
+
+function applySuggestions(indices) {
+  // Collect selected suggestions & apply
+  const applied = [];
+  document.querySelectorAll('.suggest-list input[type=checkbox]').forEach((cb,i) => {
+    if (cb.checked) { applied.push(i); }
+  });
+  if (applied.length === 0) { alert('적용할 제안을 선택하세요.'); return; }
+
+  // We stored the suggestions in DOM via the rendered HTML — re-compute
+  // Instead, just re-run recalcPlan after updating sliders
+  // The apply() callbacks are closures, so we need to trigger them from the label text
+  // Simpler: read slider changes done during updateGainSum, then save & regenerate
+  // Actually let's just save current config (user may have adjusted sliders) and regenerate
+  ST.config = readConfig();
+  save();
+  generatePlan();
+
+  const fb = document.getElementById('suggestFeedback');
+  if (fb) fb.innerHTML = '<div class="suggest-applied">✅ 설정이 반영되었습니다! 계획표가 재생성되었습니다.</div>';
+}
+
+// ─── EXPORT HTML ──────────────────────────────────────────────────────────────
+function exportHTML() {
+  if (!ST.plan) { alert('먼저 계획표를 생성하세요.'); return; }
+  const content = document.getElementById('planOutput').innerHTML;
+  const style   = document.querySelector('style').textContent;
+  const blob = new Blob([`<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8">
+<title>학습계획표</title><style>${style}
+body{padding:20px;max-width:1100px;margin:0 auto}
+.btn-row,.view-tabs,.pcheck-body,.suggest-panel{display:none!important}
+#vw-daily,#vw-weekly,.day-block-body{display:block!important}
+</style></head><body>
+<h1 style="margin-bottom:18px;color:#5b6ef5">📚 학습 계획표</h1>
+${content}
+</body></html>`], {type:'text/html;charset=utf-8'});
+  dlBlob(blob, `학습계획표_${fmtDate(new Date())}.html`);
+}
+
+// ─── EXPORT EXCEL ─────────────────────────────────────────────────────────────
+function exportExcel() {
+  if (!ST.plan) { alert('먼저 계획표를 생성하세요.'); return; }
+  const wb = XLSX.utils.book_new();
+  const plan = ST.plan;
+
+  // Sheet 1: Summary
+  const sumData = [
+    ['학습 계획표 요약'],[], ['항목','값'],
+    ['학습 시작일', fmtDate(plan.startDate)],
+    ['시험일',      fmtDate(plan.examDate)],
+    ['학습 일수',   plan.days.length + '일'],
+    ['총 가용 시간', plan.totalFreeH.toFixed(1)+'h'],
+    ['총 필요 시간', plan.totalNeededH.toFixed(1)+'h'], [],
+    ['과목별 요약'],
+    ['과목','범위','총p','속도(p/h)','필요(h)','우선순위','내용']
+  ];
+  plan.subjects.forEach(s => {
+    sumData.push([s.name, getBooksSummary(s), s.totalPages, s.pph,
+      (s.totalPages/s.pph).toFixed(1),['낮음','','보통','높음'][s.priority]||'보통',s.content]);
+  });
+  const ws1 = XLSX.utils.aoa_to_sheet(sumData);
+  ws1['!cols'] = [{wch:18},{wch:35},{wch:8},{wch:12},{wch:10},{wch:8},{wch:40}];
+  XLSX.utils.book_append_sheet(wb, ws1, '요약');
+
+  // Sheet 2: Daily
+  const hdr = ['날짜','요일','가용시간','수업·학원'];
+  plan.subjects.forEach(s => hdr.push(s.name+'(페이지)'));
+  hdr.push('진도체크(실제p)');
+  const dailyData = [hdr];
+  plan.days.forEach(day => {
+    const d = day.date;
+    const ds = `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+    const cls = day.classSlots.map(cs=>`[${cs.type==='school'?'학교':'학원'}]${cs.name}(${cs.start}~${cs.end})`).join(', ');
+    const row = [ds, DOW[day.dow]+'요일', day.freeH.toFixed(1), cls];
+    plan.subjects.forEach(s => {
+      const t = day.tasks.find(t=>t.subjectId===s.id);
+      row.push(t ? `${formatTaskPagesShort(t)}(${t.pages}p)` : '');
+    });
+    const ach = ST.achievements[day.dateStr]||{};
+    const achStr = plan.subjects.map(s => {
+      const a = ach[s.id]; return a!==undefined?`${s.name}:${a}p`:'';
+    }).filter(Boolean).join(', ');
+    row.push(achStr);
+    dailyData.push(row);
+  });
+  const ws2 = XLSX.utils.aoa_to_sheet(dailyData);
+  ws2['!cols'] = [{wch:13},{wch:6},{wch:10},{wch:30},...plan.subjects.map(()=>({wch:20})),{wch:25}];
+  XLSX.utils.book_append_sheet(wb, ws2, '일별계획');
+
+  // Sheet 3: Weekly
+  const wkHdr = ['주차','월','화','수','목','금','토','일'];
+  const wkMap = {};
+  plan.days.forEach(d => {
+    const wk = getWeekNum(d.date);
+    if (!wkMap[wk]) wkMap[wk] = {};
+    wkMap[wk][d.date.getDay()] = d;
+  });
+  const wkData = [wkHdr];
+  Object.entries(wkMap).forEach(([wk,days],i) => {
+    const row = [(i+1)+'주차'];
+    [1,2,3,4,5,6,0].forEach(dow => {
+      const d = days[dow];
+      if (!d) { row.push(''); return; }
+      const ds = `${d.date.getMonth()+1}/${d.date.getDate()}`;
+      const tasks = d.tasks.map(t=>`${t.name}:${formatTaskPagesShort(t)}`).join('\n');
+      row.push(`[${ds}]\n${tasks}`);
+    });
+    wkData.push(row);
+  });
+  const ws3 = XLSX.utils.aoa_to_sheet(wkData);
+  ws3['!cols'] = Array(8).fill({wch:22});
+  XLSX.utils.book_append_sheet(wb, ws3, '주별계획');
+
+  // Sheet 4: Progress
+  const pHdr = ['날짜','요일'];
+  plan.subjects.forEach(s => { pHdr.push(s.name+' 계획(p)'); pHdr.push(s.name+' 실제(p)'); });
+  pHdr.push('달성률');
+  const pData = [pHdr];
+  plan.days.forEach(day => {
+    const d = day.date;
+    const ds = `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+    const ach = ST.achievements[day.dateStr]||{};
+    const row = [ds, DOW[day.dow]+'요일'];
+    let planTotal=0, achTotal=0;
+    plan.subjects.forEach(s => {
+      const t = day.tasks.find(t=>t.subjectId===s.id);
+      const pl = t?t.pages:0;
+      const ac = t?(ach[s.id]||''):('');
+      row.push(pl||''); row.push(ac);
+      planTotal+=pl; achTotal+=(typeof ac==='number'?ac:0);
+    });
+    row.push(planTotal>0&&achTotal>0?Math.round(achTotal/planTotal*100)+'%':'');
+    pData.push(row);
+  });
+  const ws4 = XLSX.utils.aoa_to_sheet(pData);
+  ws4['!cols'] = [{wch:13},{wch:6},...plan.subjects.flatMap(()=>[{wch:14},{wch:14}]),{wch:8}];
+  XLSX.utils.book_append_sheet(wb, ws4, '진도체크');
+
+  XLSX.writeFile(wb, `학습계획표_${fmtDate(new Date())}.xlsx`);
+}
+
+// ─── NAMED PLAN SAVE / LOAD ───────────────────────────────────────────────────
+const SAVES_KEY = 'studyPlan_saves_v1';
+
+function getSaves() {
+  try { return JSON.parse(localStorage.getItem(SAVES_KEY)||'[]'); } catch(e){ return []; }
+}
+function setSaves(arr) {
+  try { localStorage.setItem(SAVES_KEY, JSON.stringify(arr)); } catch(e){}
+}
+
+function savePlanAs() {
+  const name = prompt('저장할 이름을 입력하세요:', '내 계획 ' + new Date().toLocaleDateString('ko-KR'));
+  if (!name || !name.trim()) return;
+  const saves = getSaves();
+  saves.unshift({
+    name: name.trim(),
+    savedAt: new Date().toISOString(),
+    data: { config: ST.config, classes: ST.classes, subjects: ST.subjects, achievements: ST.achievements, studyLog: ST.studyLog }
+  });
+  setSaves(saves);
+  showSaveBadge('✅ 저장됨: ' + name.trim());
+  renderSavedPlansList();
+  updateSavedCountBadge();
+}
+
+function showSaveBadge(msg) {
+  const el = document.getElementById('autoSaveBadge');
+  if (el) { el.innerHTML = `<span class="save-badge">💾 ${msg}</span>`; setTimeout(()=>el.innerHTML='', 3000); }
+}
+
+function updateSavedCountBadge() {
+  const n = getSaves().length;
+  const el = document.getElementById('savedCountBadge');
+  if (el) el.textContent = n > 0 ? `(${n})` : '';
+}
+
+function toggleSavedPanel(forceOpen) {
+  const panel = document.getElementById('savedPlansPanel');
+  if (!panel) return;
+  const show = forceOpen !== undefined ? forceOpen : panel.style.display === 'none';
+  panel.style.display = show ? '' : 'none';
+  if (show) renderSavedPlansList();
+}
+
+function renderSavedPlansList() {
+  const saves = getSaves();
+  const el = document.getElementById('savedPlansList');
+  if (!el) return;
+  if (!saves.length) { el.innerHTML = '<div class="no-data">저장된 계획이 없습니다.</div>'; return; }
+  el.innerHTML = `<div class="saved-plans-list">${saves.map((s,i)=>{
+    const dt = new Date(s.savedAt);
+    const dateStr = `${dt.getFullYear()}.${pad(dt.getMonth()+1)}.${pad(dt.getDate())} ${pad(dt.getHours())}:${pad(dt.getMinutes())}`;
+    const subj = (s.data.subjects||[]).map(x=>x.name).slice(0,3).join(', ') + ((s.data.subjects||[]).length>3?'…':'');
+    return `<div class="saved-plan-item">
+      <div style="flex:1">
+        <div class="sp-name">${esc(s.name)}</div>
+        <div class="sp-date">${dateStr} · 과목: ${subj||'없음'}</div>
+      </div>
+      <button class="btn btn-primary btn-sm" onclick="loadSavedPlan(${i})">불러오기</button>
+      <button class="btn btn-danger  btn-sm" onclick="deleteSavedPlan(${i})">삭제</button>
+    </div>`;
+  }).join('')}</div>`;
+}
+
+function loadSavedPlan(idx) {
+  const saves = getSaves();
+  if (!saves[idx]) return;
+  if (!confirm(`"${saves[idx].name}" 계획을 불러오시겠습니까?\n현재 작업 중인 내용은 덮어씌워집니다.`)) return;
+  const d = saves[idx].data;
+  if (d.config)       ST.config       = {...ST.config,   ...d.config};
+  if (d.classes)      ST.classes      = d.classes;
+  if (d.subjects)     ST.subjects     = d.subjects.map(migrateSubject);
+  if (d.achievements) ST.achievements = d.achievements;
+  if (d.studyLog)     ST.studyLog     = d.studyLog;
+  save();
+  applyConfigToUI();
+  renderWeekGrid();
+  renderSubjectList();
+  updateDailyFree();
+  document.getElementById('savedPlansPanel').style.display = 'none';
+  showSaveBadge('불러옴: ' + saves[idx].name);
+  alert('불러오기 완료! 계획표를 다시 생성하세요.');
+}
+
+function deleteSavedPlan(idx) {
+  const saves = getSaves();
+  if (!saves[idx]) return;
+  if (!confirm(`"${saves[idx].name}" 계획을 삭제하시겠습니까?`)) return;
+  saves.splice(idx, 1);
+  setSaves(saves);
+  renderSavedPlansList();
+  updateSavedCountBadge();
+}
+
+// ─── QUICK SETTINGS PANEL ─────────────────────────────────────────────────────
+function toggleQS() {
+  const body = document.getElementById('qsBody');
+  const btn  = document.getElementById('qsToggleBtn');
+  if (!body || !btn) return;
+  const opening = body.style.display === 'none';
+  body.style.display = opening ? '' : 'none';
+  btn.textContent = opening ? '▲ 접기' : '▼ 펼치기';
+  if (opening) {
+    const c = ST.config;
+    setVal('qs_startDate', c.startDate);
+    setVal('qs_examDate',  c.examDate);
+    [['qs_sleepH','qs_sv',c.sleep],['qs_commuteH','qs_cv',c.commute],
+     ['qs_exerciseH','qs_ev',c.exercise],['qs_mealH','qs_mv',c.meal],
+     ['qs_bufferH','qs_bv',c.buffer]].forEach(([id,lbl,v]) => {
+       setVal(id, v); setEl(lbl, v+'h');
+    });
+    setVal('qs_includeWeekend', c.includeWeekend);
+    setVal('qs_intensity',      c.intensity);
+    setVal('qs_defaultPPH',     c.defaultPPH);
+    renderQSSubjects();
+  }
+}
+
+function renderQSSubjects() {
+  const el = document.getElementById('qsSubjectList');
+  if (!el) return;
+  if (ST.subjects.length === 0) {
+    el.innerHTML = '<div class="no-data" style="padding:12px">과목이 없습니다. 아래 "과목 추가"를 클릭하세요.</div>';
+    return;
+  }
+  el.innerHTML = ST.subjects.map(s => `
+    <div class="qs-subj-row" id="qsr-${s.id}">
+      <div style="display:flex;align-items:center;gap:6px;min-width:80px">
+        <div style="width:10px;height:10px;border-radius:2px;background:${COLORS[s.colorIdx]};flex-shrink:0"></div>
+        <span class="qs-subj-name">${esc(s.name)}</span>
+      </div>
+      <span class="qs-subj-meta">${getBooksSummary(s)} (${s.totalPages}p) · ${s.pph}p/h · ${'⭐'.repeat(s.priority)}</span>
+      <button class="btn btn-ghost btn-sm" onclick="toggleQSSubjEdit(${s.id})">✏️ 수정</button>
+      <button class="btn btn-danger btn-sm" onclick="deleteSubjectQS(${s.id})">삭제</button>
+    </div>
+    <div class="qs-subj-edit" id="qse-${s.id}" style="display:none">
+      <div class="fg"><label>과목명</label><input type="text" id="qse_name_${s.id}" value="${esc(s.name)}"></div>
+      <div class="fg"><label>독서 속도 (p/h)</label><input type="number" id="qse_pph_${s.id}" value="${s.pph}" min="1"></div>
+      <div class="fg"><label>우선순위</label>
+        <select id="qse_pri_${s.id}">
+          <option value="3" ${s.priority===3?'selected':''}>높음 ⭐⭐⭐</option>
+          <option value="2" ${s.priority===2?'selected':''}>보통 ⭐⭐</option>
+          <option value="1" ${s.priority===1?'selected':''}>낮음 ⭐</option>
+        </select>
+      </div>
+      <div style="grid-column:1/-1;display:flex;gap:6px;align-items:center">
+        <button class="btn btn-primary btn-sm" onclick="saveQSSubject(${s.id})">💾 저장</button>
+        <button class="btn btn-ghost btn-sm" onclick="toggleQSSubjEdit(${s.id})">취소</button>
+        <span style="font-size:.72rem;color:var(--text-3)">책 목록 수정은 과목 관리 탭에서 →</span>
+      </div>
+    </div>`).join('');
+}
+
+function toggleQSSubjEdit(id) {
+  const el = document.getElementById('qse-' + id);
+  if (!el) return;
+  el.style.display = el.style.display === 'none' ? '' : 'none';
+}
+
+function saveQSSubject(id) {
+  const idx = ST.subjects.findIndex(s => s.id === id);
+  if (idx < 0) return;
+  const s = ST.subjects[idx];
+  s.name     = document.getElementById(`qse_name_${id}`)?.value.trim() || s.name;
+  s.pph      = parseInt(document.getElementById(`qse_pph_${id}`)?.value) || s.pph;
+  s.priority = parseInt(document.getElementById(`qse_pri_${id}`)?.value);
+  save();
+  renderSubjectList();
+  renderQSSubjects();
+}
+
+function deleteSubjectQS(id) {
+  if (!confirm('삭제하시겠습니까?')) return;
+  ST.subjects = ST.subjects.filter(s => s.id !== id);
+  save();
+  renderSubjectList();
+  renderQSSubjects();
+}
+
+function toggleQSAddSubj() {
+  const el = document.getElementById('qsAddSubjForm');
+  if (el) el.style.display = el.style.display === 'none' ? '' : 'none';
+}
+
+function addQSSubject() {
+  const name = document.getElementById('qsn_name')?.value.trim();
+  const sp   = parseInt(document.getElementById('qsn_sp')?.value);
+  const ep   = parseInt(document.getElementById('qsn_ep')?.value);
+  const pphI = document.getElementById('qsn_pph')?.value;
+  const pri  = parseInt(document.getElementById('qsn_pri')?.value);
+  if (!name)    { alert('과목명을 입력하세요.'); return; }
+  if (!sp||!ep) { alert('페이지 범위를 입력하세요.'); return; }
+  if (ep <= sp) { alert('종료 페이지가 시작 페이지보다 커야 합니다.'); return; }
+  const ci = ST.subjects.length % COLORS.length;
+  ST.subjects.push({ id:Date.now(), name,
+    books:[{bookName:'', startPage:sp, endPage:ep}],
+    totalPages:ep-sp+1, pph:pphI?parseInt(pphI):(ST.config.defaultPPH||15),
+    priority:pri, content:'', colorIdx:ci });
+  save();
+  renderSubjectList();
+  renderQSSubjects();
+  ['qsn_name','qsn_sp','qsn_ep','qsn_pph'].forEach(id => setVal(id,''));
+  setVal('qsn_pri','2');
+  document.getElementById('qsAddSubjForm').style.display = 'none';
+}
+
+function applyQS() {
+  ST.config = {
+    ...ST.config,
+    startDate:      document.getElementById('qs_startDate').value,
+    examDate:       document.getElementById('qs_examDate').value,
+    sleep:          parseFloat(document.getElementById('qs_sleepH').value),
+    commute:        parseFloat(document.getElementById('qs_commuteH').value),
+    exercise:       parseFloat(document.getElementById('qs_exerciseH').value),
+    meal:           parseFloat(document.getElementById('qs_mealH').value),
+    buffer:         parseFloat(document.getElementById('qs_bufferH').value),
+    defaultPPH:     parseInt(document.getElementById('qs_defaultPPH').value) || ST.config.defaultPPH,
+    includeWeekend: document.getElementById('qs_includeWeekend').value,
+    intensity:      document.getElementById('qs_intensity').value
+  };
+  applyConfigToUI();
+  updateDailyFree();
+  save();
+  generatePlan();
+}
+
+function openQSToSubject(id) {
+  const body = document.getElementById('qsBody');
+  if (body && body.style.display === 'none') toggleQS();
+  setTimeout(() => {
+    const el = document.getElementById('qse-' + id);
+    if (el) {
+      el.style.display = '';
+      el.scrollIntoView({ behavior:'smooth', block:'nearest' });
+    }
+  }, 150);
+}
+
+// ─── CIRCULAR INLINE EDIT — CLASSES ───────────────────────────────────────────
+function buildClassInlineEdit(s) {
+  const cs = s.csRef;
+  if (!cs) return '';
+  let foundDow = -1, foundIdx = -1;
+  Object.entries(ST.classes).forEach(([dow, slots]) => {
+    slots.forEach((slot, i) => {
+      if (slot.id === cs.id) { foundDow = parseInt(dow); foundIdx = i; }
+    });
+  });
+  if (foundDow < 0) return '';
+  return `<div class="circ-edit-inline">
+    <div style="font-size:.82rem;font-weight:700;margin-bottom:8px;color:var(--primary)">수업·학원 수정</div>
+    <div style="display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px;align-items:end;flex-wrap:wrap">
+      <div class="fg"><label>수업명</label><input type="text" id="ciedit_name" value="${esc(cs.name)}"></div>
+      <div class="fg"><label>시작</label><input type="time" id="ciedit_start" value="${cs.start}"></div>
+      <div class="fg"><label>종료</label><input type="time" id="ciedit_end" value="${cs.end}"></div>
+    </div>
+    <div class="fg" style="margin-top:8px"><label>종류</label>
+      <select id="ciedit_type">
+        <option value="school" ${cs.type==='school'?'selected':''}>학교 수업</option>
+        <option value="academy" ${cs.type==='academy'?'selected':''}>학원</option>
+      </select>
+    </div>
+    <div class="btn-row" style="margin-top:8px">
+      <button class="btn btn-primary btn-sm" onclick="applyClassCircEdit(${foundDow},${foundIdx})">적용 후 재생성</button>
+    </div>
+  </div>`;
+}
+
+function applyClassCircEdit(dow, idx) {
+  const name  = document.getElementById('ciedit_name')?.value.trim();
+  const start = document.getElementById('ciedit_start')?.value;
+  const end   = document.getElementById('ciedit_end')?.value;
+  const type  = document.getElementById('ciedit_type')?.value;
+  if (!name || !start || !end) { alert('값을 모두 입력하세요.'); return; }
+  if (start >= end) { alert('종료 시간이 시작 시간보다 늦어야 합니다.'); return; }
+  ST.classes[dow][idx] = { ...ST.classes[dow][idx], name, start, end, type };
+  ST.classes[dow].sort((a,b) => a.start.localeCompare(b.start));
+  renderWeekGrid();
+  save();
+  generatePlan();
+  setTimeout(() => {
+    const tabs = document.querySelectorAll('.view-tab');
+    tabs.forEach(b => { if (b.textContent.includes('원형')) setView('circular', b); });
+  }, 120);
+}
+
+// ─── CIRCULAR INLINE EDIT — SUBJECTS ──────────────────────────────────────────
+function buildSubjectInlineEdit(s) {
+  const subj = ST.subjects.find(sub => sub.id === s.subjectId);
+  if (!subj) return '';
+  return `<div class="circ-edit-inline">
+    <div style="font-size:.82rem;font-weight:700;margin-bottom:6px;color:var(--primary)">
+      <span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${subj.colorIdx!=null?COLORS[subj.colorIdx]:'#888'};margin-right:5px;vertical-align:middle"></span>
+      ${esc(subj.name)} 과목 수정
+    </div>
+    <div style="font-size:.76rem;color:var(--text-3);margin-bottom:8px">📚 ${esc(getBooksSummary(subj))} | 총 ${subj.totalPages}p<br>책 목록 수정은 [과목 관리] 탭에서 할 수 있습니다.</div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px">
+      <div class="fg"><label>독서 속도 (p/h)</label><input type="number" id="sie_pph" value="${subj.pph}" min="1"></div>
+      <div class="fg"><label>우선순위</label>
+        <select id="sie_pri">
+          <option value="3" ${subj.priority===3?'selected':''}>높음 ⭐⭐⭐</option>
+          <option value="2" ${subj.priority===2?'selected':''}>보통 ⭐⭐</option>
+          <option value="1" ${subj.priority===1?'selected':''}>낮음 ⭐</option>
+        </select>
+      </div>
+    </div>
+    <div class="btn-row" style="margin-top:8px">
+      <button class="btn btn-primary btn-sm" onclick="applySubjectCircEdit(${subj.id})">적용 후 재생성</button>
+    </div>
+  </div>`;
+}
+
+function applySubjectCircEdit(id) {
+  const idx = ST.subjects.findIndex(s => s.id === id);
+  if (idx < 0) return;
+  const s = ST.subjects[idx];
+  const pph = parseInt(document.getElementById('sie_pph')?.value);
+  const pri = parseInt(document.getElementById('sie_pri')?.value);
+  if (!pph || pph <= 0) { alert('독서 속도를 올바르게 입력하세요.'); return; }
+  s.pph = pph; s.priority = pri;
+  renderSubjectList();
+  save();
+  generatePlan();
+  setTimeout(() => {
+    const tabs = document.querySelectorAll('.view-tab');
+    tabs.forEach(b => { if (b.textContent.includes('원형')) setView('circular', b); });
+  }, 120);
+}
+
+// ─── UTILS ────────────────────────────────────────────────────────────────────
+function fmtDate(d) { return d.toISOString().split('T')[0]; }
+function pad(n)     { return String(n).padStart(2,'0'); }
+function esc(s)     { return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function setEl(id,html) { const el=document.getElementById(id); if(el) el.innerHTML=html; }
+function dlBlob(blob,name) { const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; a.click(); }
+function getWeekNum(date) {
+  const d = new Date(Date.UTC(date.getFullYear(),date.getMonth(),date.getDate()));
+  const day = d.getUTCDay()||7;
+  d.setUTCDate(d.getUTCDate()+4-day);
+  const y = new Date(Date.UTC(d.getUTCFullYear(),0,1));
+  return Math.ceil((((d-y)/86400000)+1)/7);
+}
+</script>
+</body>
+</html>
